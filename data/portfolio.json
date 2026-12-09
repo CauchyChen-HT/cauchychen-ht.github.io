@@ -75,7 +75,7 @@
       "overview": "Experiments and CFD–DEM simulations examine how solids move through slender tubes and mix the liquid in fluidized-bed heat exchangers. A complementary set of boiling experiments looks at how surface wetting changes pool and liquid-film boiling on copper foam.",
       "figures": [
         {
-          "src": "/assets/1-s2.0-S0032591026002263-ga1.jpg",
+          "src": "/assets/1-s2.0-S0032591026002263-ga1_lrg.jpg",
           "caption": "Liquid–solid flow. The simulation follows particles from the initial bed through the transition to steady flow in a slender tube."
         },
         {
@@ -93,11 +93,11 @@
       "overview": "At the plant scale, cold released during LNG regasification can be used in liquid-air energy storage. Vehicle studies examine two other ways to manage thermal demand: combining a PTC heater with stored heat for a fuel-cell cold start, and controlling refrigerant expansion in a CO₂ cabin heat pump.",
       "figures": [
         {
-          "src": "/assets/1-s2.0-S1359431125035331-ga1.jpg",
+          "src": "/assets/1-s2.0-S1359431125035331-ga1_lrg.jpg",
           "caption": "Cryogenic energy recovery. The process links LNG regasification to liquid-air storage and power generation."
         },
         {
-          "src": "/assets/1-s2.0-S1359431126006757-ga1.jpg",
+          "src": "/assets/1-s2.0-S1359431126006757-ga1_lrg.jpg",
           "caption": "Fuel-cell cold start. The thermal management loop couples electric heating with a phase-change store to warm the stack."
         }
       ]
@@ -111,7 +111,7 @@
       "overview": "These collaborations examine ammonia–hydrogen ignition and flame propagation, catalytic ammonia combustion in small chambers, and the effect of plasma discharge on methane flames. At a larger scale, a regenerative oxidizer uses supplemental heat to sustain oxidation of dilute methane in ventilation air.",
       "figures": [
         {
-          "src": "/assets/1-s2.0-S0016236126036975-gr1.jpg",
+          "src": "/assets/1-s2.0-S0016236126036975-gr1_lrg.jpg",
           "caption": "Ammonia microcombustion. The test rig combines a controlled gas supply with thermal imaging and exhaust-gas measurements."
         },
         {
