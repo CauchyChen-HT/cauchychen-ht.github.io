@@ -7,7 +7,13 @@ let docs,base,dirty=false,active="工作台";
 const sections=["工作台","访问统计","个人资料","研究方向","论文","经历与获奖","专利","统计设置"];
 function note(text){$("status").textContent=text;}
 async function api(path,body){
-  const response=await fetch("/api/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const headers = {"Content-Type":"application/json"};
+  if (body !== undefined) {
+    const challenge = await fetch("/api/form-token", {cache:"no-store"});
+    if (!challenge.ok) throw new Error("管理台连接已中断，请刷新后重新登录");
+    headers["X-Form-Token"] = (await challenge.json()).token;
+  }
+  const response=await fetch("/api/"+path,body===undefined?{}:{method:"POST",headers,body:JSON.stringify(body)});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"请求失败");
   return data;
