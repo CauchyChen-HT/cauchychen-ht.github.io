@@ -18,7 +18,7 @@ const url = (value, protocols = ["https:"]) => {
 };
 const ids = new Set();
 for (const p of articles) {
-  if (!/^[a-z0-9-]+$/.test(p.id) || ids.has(p.id) || !topics.some(t => t.id === p.topic)) throw new Error("Invalid publication ID or category: " + p.id);
+  if (!/^[a-z0-9-]+$/.test(p.id) || ids.has(p.id) || (p.topic !== "unassigned" && !topics.some(t => t.id === p.topic))) throw new Error("Invalid publication ID or category: " + p.id);
   ids.add(p.id);
   url(publicUrl(p));
 }
@@ -58,7 +58,7 @@ function page(file, section, title, content, metadata = "") {
   const markup = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="description" content="' + html(section === "Home" ? profile.intro : title) + '"><title>' + html(title) + ' | ' + html(profile.name) + '</title>' +
     '<link rel="stylesheet" href="' + root + 'assets/site.css"><link rel="stylesheet" href="' + root + 'assets/academic.css?v=' + themeVersion + '"><script defer src="' + root + 'assets/site.js"></script>' + metadata + analytics + counter + '</head><body>' +
-    '<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar"><a class="brand" href="' + root + 'index.html"><span class="brand-mark" aria-hidden="true">KC</span>' + html(profile.name) + '</a><nav aria-label="Main navigation">' + menu + '</nav></div></header>' +
+    '<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar"><a class="brand" href="' + root + 'index.html">' + html(profile.name) + '</a><nav aria-label="Main navigation">' + menu + '</nav></div></header>' +
     '<main class="wrap" id="main">' + content + '</main><footer><div class="wrap"><span>' + html(profile.name) + ' · ' + html(profile.affiliation) + '</span><nav aria-label="Contact and profiles">' + footer.join("") + '</nav></div></footer></body></html>';
   writeFileSync(join(out, file), markup);
 }
@@ -79,12 +79,11 @@ function thumbnail(p) {
   const src = f.src.startsWith("/assets/") ? "figures/" + basename(f.src) : url(f.src);
   return '<a class="thumb" href="' + work(p) + '" aria-label="' + html(p.title) + '"><img loading="lazy" src="' + html(src) + '" alt="' + html(f.caption) + '"></a>';
 }
-const foamPaper = articles.find(p => p.figures.some(f => f.src === "/assets/sf33-copper-foam-fig1.jpg"));
-const cover = foamPaper ? '<a class="cover-plate" href="'+work(foamPaper)+'"><span class="micrograph" role="img" aria-label="Detail of the copper foam surface before modification"></span><span class="plate-caption"><small>Figure 1 · Detail</small><strong>Copper foam surface</strong><span>View publication ↗</span></span></a>' : '';
 page("index.html", "Home", "Academic homepage",
-  '<section class="profile-hero'+(cover?'':' without-cover')+'"><div class="hero-text"><p class="affiliation">'+html(profile.affiliation)+' <span> / </span> '+html(profile.location)+'</p>'+
-  '<div class="identity"><img class="cv-photo" src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"><div><h1>'+html(profile.name)+'</h1><span lang="zh">陈科</span></div></div>'+
-  '<p class="hero-role">'+html(profile.role)+'</p><p class="hero-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+cover+'</section>'+
+  '<section class="profile-hero"><div class="hero-text"><p class="affiliation">'+html(profile.affiliation)+' <span> / </span> '+html(profile.location)+'</p>'+
+  '<div class="identity"><h1>'+html(profile.name)+'</h1><span lang="zh">陈科</span></div>'+
+  '<p class="hero-role">'+html(profile.role)+'</p><p class="hero-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
+  '<img class="cv-photo" src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"></section>'+
   '<div class="front-content"><section><div class="section-head"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div><div class="selected-grid">'+
   selected.map(p=>'<article>'+thumbnail(p)+'<div class="pub-copy"><p class="pub-meta">'+html(p.year)+' · '+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3></div></article>').join("")+
   '</div></section><section><div class="section-head"><h2>Research interests</h2>'+link("research.html","Explore research →")+'</div><div class="interest-cards">'+
@@ -125,11 +124,11 @@ page("publications.html", "Publications", "Publications", '<div class="interior"
 for (const p of articles) {
   const t = topics.find(t => t.id === p.topic);
   const metas = [["citation_title",p.title], ...authorNames(p).map(a => ["citation_author",a]), ["citation_journal_title",p.journal], ["citation_publication_date",p.year], ["citation_volume", p.volume], ["citation_doi",p.doi]];
-  page(work(p),"Publications",p.title,'<article class="detail"><p class="crumb">' + link("../publications.html","Publications") + ' / ' + link("../research.html#" + t.id,t.name) + '</p><h1>' + html(p.title) + '</h1><p class="byline">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p><p>' + link(publicUrl(p),p.doi ? "DOI · " + p.doi : "Read the published article") + '</p>' +
+  page(work(p),"Publications",p.title,'<article class="detail"><p class="crumb">' + link("../publications.html","Publications") + (t ? ' / ' + link("../research.html#" + t.id,t.name) : '') + '</p><h1>' + html(p.title) + '</h1><p class="byline">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p><p>' + link(publicUrl(p),p.doi ? "DOI · " + p.doi : new URL(publicUrl(p)).hostname === "scholar.google.com" ? "Google Scholar record" : "Read the published article") + '</p>' +
     p.figures.map(f => figure(f,p,"../")).join("") + '</article>', metas.filter(([,v])=>v).map(([k,v])=>'<meta name="' + k + '" content="' + html(v) + '">').join(""));
 }
-if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"><h1>Visit statistics</h1><p>This site uses Matomo to count page views. The tracker runs without analytics cookies. Your browser sends page and connection information to ' + html(new URL(analyticsUrl).host) + '. Publication figures may load from the publisher’s servers.</p><p>' + link("mailto:" + profile.email,profile.email) + '</p></div>');
+if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"><h1>Visit statistics</h1><p>This site uses Matomo to count page views. The tracker runs without analytics cookies. Your browser sends page and connection information to ' + html(new URL(analyticsUrl).host) + '.</p><p>' + link("mailto:" + profile.email,profile.email) + '</p></div>');
 console.log("Built homepage, research, publications and " + articles.length + " article pages.");
-if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site counts page views by day and page for 30 days. The counter sends the page path to ' + html(new URL(collector).host) + '. It stores no IP addresses, visitor identifiers or cookies and respects Do Not Track. Figures may load from the publisher.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
+if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site counts page views by day and page for 30 days. The counter sends the page path to ' + html(new URL(collector).host) + '. It stores no IP addresses, visitor identifiers or cookies and respects Do Not Track.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
 
-page("manage.html", "", "Manage site", '<section class="detail" lang="zh-CN"><h1>个人主页管理</h1><p>使用 CauchyChen-HT 登录 GitHub，再输入管理员密码即可编辑主页、发布修改和查看统计。</p><p><a href="https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io?quickstart=1">打开或唤醒云端管理台 →</a></p><p>如果工作区打开后没有自动显示登录页，在 Ports（端口）中打开 4181。</p></section>');
+page("manage.html", "", "Manage site", '<section class="detail" lang="zh-CN"><h1>个人主页管理</h1><p>使用 CauchyChen-HT 登录 GitHub，再输入管理员密码即可编辑主页、发布修改和查看统计。</p><p><a href="https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io?quickstart=1">打开或唤醒云端管理台 →</a></p><p>首次载入新版，可在上一步选择 Create a new codespace。之后选择 Resume 即可继续使用同一管理台和访问记录。若登录页没有自动打开，在 Ports（端口）中打开 4181。</p></section>');

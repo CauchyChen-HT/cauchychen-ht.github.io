@@ -1,3 +1,4 @@
+import {readScholar, readCSV, mergePublications} from "./scholar.mjs";
 import http from "node:http";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -93,6 +94,7 @@ function validate(d) {
 async function publish(s,input) {
   validate(input.documents);
   if(!/^[0-9a-f]{40}$/.test(input.base) || input.base!==s.base || await head(s.token)!==input.base) throw fail(409,"仓库已有更新，请复制未保存的修改后重新载入");
+  if(dataFiles.every(name=>JSON.stringify(input.documents[name])===JSON.stringify(s.documents[name])))return {sha:s.base,unchanged:true};
   const builder=await readFile(join(root,"build.mjs"));
   const remoteBuilder=await github(s.token,rest+"/contents/build.mjs?ref="+input.base);
   const sha=createHash("sha1").update("blob "+builder.length+"\0").update(builder).digest("hex");
@@ -141,9 +143,9 @@ const admin=http.createServer(async(req,res)=>{
     const allowedHosts = inCloud ? [cloudHost, "localhost:"+port, "127.0.0.1:"+port] : ["127.0.0.1:"+port];
     if(!allowedHosts.includes(req.headers.host)) throw fail(403,"管理台地址无效");
     const path=req.url;
-    if(req.method==="GET" && ["/","/app.js","/style.css"].includes(path)){
-      const filename={"/":"index.html","/app.js":"app.js","/style.css":"style.css"}[path];
-      const type={"/":"text/html","/app.js":"text/javascript","/style.css":"text/css"}[path];
+    if(req.method==="GET" && ["/","/app.js","/dashboard.js","/style.css"].includes(path)){
+      const filename={"/":"index.html","/dashboard.js":"dashboard.js","/app.js":"app.js","/style.css":"style.css"}[path];
+      const type={"/":"text/html","/dashboard.js":"text/javascript","/app.js":"text/javascript","/style.css":"text/css"}[path];
       res.setHeader("Content-Type",type+"; charset=utf-8");
       return res.end(await readFile(join(root,"admin",filename)));
     }
@@ -174,15 +176,41 @@ const admin=http.createServer(async(req,res)=>{
       return send(res,200,result);
     }
     if(path==="/api/publish" && req.method==="POST") return send(res,200,await publish(s,JSON.parse(await body(req,1024*1024))));
-    if(path==="/api/stats" && req.method==="GET") {
+    if((path==="/api/scholar/sync" || path==="/api/scholar/import") && req.method==="POST"){
+      const input=JSON.parse(await body(req,1024*1024));
+      if(!s.base || input.base!==s.base)throw fail(409,"请重新载入主页后再同步。");
+      if(s.syncing)throw fail(409,"正在同步，请稍候。");
+      s.syncing=true;
+      try{
+        const records=path.endsWith("/sync")?await readScholar():readCSV(input.csv);
+        const documents=structuredClone(s.documents);
+        const changes=mergePublications(documents.portfolio,records);
+        const result=await publish(s,{base:input.base,documents});
+        return send(res,200,{...changes,...result});
+      }finally{s.syncing=false;}
+    }
+    if(path==="/api/collector/check" && req.method==="POST"){
+      if(!inCloud)throw fail(422,"请在 GitHub Codespaces 中使用此按钮。");
+      const host=process.env.CODESPACE_NAME+"-4182."+process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;
+      const endpoint="https://"+host;
+      let ok=false;
+      try{const r=await fetch(endpoint+"/health",{redirect:"manual",signal:AbortSignal.timeout(6000)});ok=r.ok && (await r.json()).collector==="ke-chen-pageviews-v1";}catch{}
+      if(!ok)throw fail(422,"请在 Codespaces 的 Ports 中转发 4182，并仅将 4182 设为 Public，再重试。管理端口 4181 应保持 Private。");
+      return send(res,200,{url:endpoint+"/visit"});
+    }
+    const queryUrl=new URL(path,origin);
+    if(queryUrl.pathname==="/api/stats" && req.method==="GET") {
       clean();
-      return send(res,200,{daily:db.prepare("SELECT day,sum(n) AS views FROM views GROUP BY day ORDER BY day DESC").all(),pages:db.prepare("SELECT path,sum(n) AS views FROM views GROUP BY path ORDER BY views DESC LIMIT 50").all()});
+      const days=queryUrl.searchParams.get("days")==="7"?7:30;
+      const cutoff="-"+(days-1)+" days";
+      return send(res,200,{days,today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path LIMIT 50").all(cutoff)});
     }
     throw fail(404,"地址不存在");
   } catch(e){send(res,e.status || (e instanceof SyntaxError ? 400 : 500),{error:e.status?e.message:"请求未完成，请检查输入或网络连接"});}
 });
 const collector=http.createServer(async(req,res)=>{
   try {
+    if(req.url==="/health" && req.method==="GET")return send(res,200,{collector:"ke-chen-pageviews-v1"});
     if(req.url!=="/visit" || req.method!=="POST" || req.headers.origin!==publicOrigin) return send(res,403,{});
     if(req.headers.dnt==="1" || req.headers["sec-gpc"]==="1") {res.writeHead(204);return res.end();}
     const path=await body(req,256);

@@ -48,13 +48,15 @@ async function render(){
   document.querySelectorAll("nav button").forEach(b=>{if(b.textContent===here)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   $("publish").hidden=here==="访问统计";$("publish").disabled=!dirty;
   if(here==="访问统计"){
-    if(!docs.portfolio.collectorUrl)c.append(node("p","公开主页尚未启用统计。配置可访问的 HTTPS 接收地址后，这里会显示最近 30 天的页面浏览量。"));
-    const s=await api("stats");if(active!==here)return;
-    table(c,"每日浏览量（UTC）",["日期","浏览量"],s.daily.map(x=>[x.day,x.views]));
-    table(c,"按页面统计",["页面","浏览量"],s.pages.map(x=>[x.path,x.views]));return;
+    const s=await api("stats");if(active===here)showStats(c,s,!!docs.portfolio.collectorUrl);return;
   }
   if(here==="个人资料"){Object.keys(docs.portfolio.profile).forEach(k=>field(c,docs.portfolio.profile,k));return;}
-  if(here==="统计设置"){field(c,docs.portfolio,"collectorUrl");c.append(node("p","填写公网 HTTPS 地址，以 /visit 结尾。留空即关闭。只将统计端口 4182 接入反向代理。"));return;}
+  if(here==="统计设置"){
+    field(c,docs.portfolio,"collectorUrl");
+    c.append(node("p","统计端口为 4182。云端工作区休眠期间会暂停记录。启用后从下一次访问起计数，数据保存在当前工作区。"));
+    c.append(button("检测并使用当前云端采集地址",async()=>{try{const r=await api("collector/check",{});docs.portfolio.collectorUrl=r.url;setDirty();await render();note("已检测到可用的采集器，点击「发布」启用。");}catch(e){note(e.message);}}));return;
+  }
+  if(here==="论文")scholarControls(c);
   const [obj,k]={"研究方向":[docs.portfolio,"topics"],"论文":[docs.portfolio,"papers"],"经历与获奖":[docs,"experience"],"专利":[docs,"patents"]}[here];
   list(c,obj[k],k);
 }

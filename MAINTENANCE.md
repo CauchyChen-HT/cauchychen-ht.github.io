@@ -18,3 +18,11 @@
 ## 网站源码
 
 data/portfolio.json 保存基本资料、研究方向和论文；data/experience.json 保存履历与奖项；data/patents.json 保存公开专利申请。论文按 Google Scholar 年份归类，卷期年份不同时加注。theme/ 保存样式、脚本和肖像，figures/ 保存本地期刊原图。运行 node build.mjs 可在 public/ 生成全站。GitHub Pages 工作流位于 .github/workflows/pages.yml。已部署静态页也保留在仓库根目录，便于从 main 发布。
+
+## Google Scholar 与访问统计
+
+在私有管理台「论文」中点击「同步 Google Scholar 并发布」。管理台读取 Ke Chen 的作者页，核对论文并提交源码和静态页面。Google 要求人工验证时，可在作者页全选论文，选择「导出 → CSV」，然后在同一界面导入并发布。已有 DOI、完整作者和论文原图会保留。新论文可在发布后补充分类和原图。
+
+访问统计默认关闭。在同一 Codespace 的 Ports 中转发 4182 并仅把此端口设置为 Public。管理端口 4181 保持 Private。在「统计设置」中点击「检测并使用当前云端采集地址」，再发布。查看最近 7 天或 30 天的每日浏览量和热门页面。仅保留最近 30 天的按日、按路径汇总，时区为 UTC。Codespace 休眠时停止采集；删除工作区也会删除其中的历史统计。自托管采集时，应让管理服务读取同一份数据库。
+
+首次使用新版时，在托管入口选择创建新版工作区，之后继续使用同一个工作区。新版本在后续启动时会尝试快进更新干净的 main 分支。
