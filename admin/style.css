@@ -25,3 +25,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 @media(max-width:420px){.tasks{grid-template-columns:1fr}}
 
 .bind-option {display:flex;align-items:center;gap:.55rem;font-size:.88rem}.bind-option input {width:auto}
+body { min-height: 100vh; background: linear-gradient(132deg,#e4ede5,#f6f6ed 48%,#e9eee2); color: #193a3c; }
+header { max-width: none; padding-inline: max(22px,calc((100% - 1096px)/2)); color: #f2f5e9;
+  background: linear-gradient(115deg,#103638 25%,#255451 76%,#496b5e); border: 0; }
+header .header-links a { color: #edf5ea; }
+header strong { font-weight: 600; }
+main { padding-block: clamp(20px,3.8vw,46px); }
+.heading { border-color: #adbfaf; }.heading h1 { color: #214440; font-weight: 600; letter-spacing: normal; }
+#menu { border-top: 2px solid #60877b; }
+#menu button[aria-current] { background: #d8e6d9; color: #184b48; }
+.task, .panel, #login, .setup { background: #fffef6; border-color: #c9d4c7; }
+.task { border-top-color: #5e8d82; }.task:nth-child(3n) { border-top-color: #ac815e; }
+.task:hover { background: #f3f6ea; }
+#login { border-top-color: #477c73; }
+#signin button,.primary,#publish,.setup button { background: #235d57; border-color: #235d57; }
+.daily-bar svg { fill: #367e71; }
+.rank meter { accent-color: #367e71; }
+@media (max-width:740px) {header {padding-inline:14px}#menu {border-top:0}}
