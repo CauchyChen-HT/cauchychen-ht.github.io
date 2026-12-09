@@ -23,7 +23,6 @@ for (const p of articles) {
   url(publicUrl(p));
 }
 const scholar = url(profile.scholar);
-const github = url(profile.github);
 const orcid = "https://orcid.org/" + profile.orcid;
 const nav = [["Home", "index.html"], ["Research", "research.html"], ["Publications", "publications.html"], ["Experience", "experience.html"]];
 const authorNames = p => p.authors.split(",").map(a => a.trim());
@@ -52,9 +51,8 @@ function page(file, section, title, content, metadata = "") {
   const root = file.startsWith("papers/") ? "../" : "";
   const menu = nav.map(([name, path]) => '<a href="' + root + path + '"' + (section === name ? ' aria-current="page"' : '') + '>' + name + '</a>').join("");
   const analytics = analyticsUrl ? '<script defer src="' + root + 'assets/analytics.js" data-base="' + html(analyticsUrl) + '" data-id="' + html(analyticsId) + '"></script>' : "";
-  const footer = [link("mailto:" + profile.email, "Email"), link(scholar, "Google Scholar"), link(orcid, "ORCID"), link(github, "GitHub")];
+  const footer = [link("mailto:" + profile.email, "Email"), link(scholar, "Google Scholar"), link(orcid, "ORCID")];
   footer.push(link(root + "manage.html", "Manage site"));
-  if (analyticsUrl || collector) footer.push(link(root + "privacy.html", "Visit statistics"));
   const counter = collector ? '<script defer src="' + root + 'assets/visits.js" data-endpoint="' + html(collector) + '"></script>' : "";
   const markup = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="description" content="' + html(section === "Home" ? profile.intro : title) + '"><title>' + html(title) + ' | ' + html(profile.name) + '</title>' +
@@ -88,7 +86,7 @@ page("index.html", "Home", "Academic homepage",
   '<p class="discipline">Heat transfer <span>&amp;</span> fluid mechanics</p>'+
   '<h1 id="home-name">'+html(profile.name)+' <span lang="zh-Hans">陈科</span></h1>'+
   '<div class="identity-line"><img src="assets/portrait.png" alt="Portrait of '+html(profile.name)+'" width="271" height="355"><div><p>'+html(profile.role)+'</p><span>'+html(profile.affiliation)+' · '+html(profile.location)+'</span></div></div>'+
-  '<p class="intro-text">'+html(profile.intro)+'</p><nav class="profile-links" aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div></section>'+
+  '<p class="intro-text">'+html(profile.intro)+'</p><nav class="profile-links" aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID")].join("")+'</nav></div></section>'+
   '<section class="research-reach"><div class="shore-width"><h2>Research interests</h2><div class="research-stream">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></div></section>'+
   '<section class="work-reach"><div class="shore-width"><div class="reach-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div>'+
   featured.map(p=>'<article class="home-paper"><time>'+html(p.year)+'</time><div><p class="journal-name">'+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+'</div></section>'+
