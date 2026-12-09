@@ -1,0 +1,281 @@
+{
+  "profile": {
+    "name": "Ke Chen",
+    "github": "https://github.com/CauchyChen-HT",
+    "role": "PhD student in thermal sciences",
+    "affiliation": "KAIST",
+    "location": "Daejeon, South Korea",
+    "intro": "I study how heat moves through porous materials and two-phase flows, and how those processes can improve cooling and energy storage.",
+    "email": "chencauchy@kaist.ac.kr",
+    "scholar": "https://scholar.google.com/citations?user=SvKGi4IAAAAJ&hl=en",
+    "orcid": "0009-0005-1413-0441",
+    "background": "I am a PhD student at KAIST, advised by Professor Joon Sang Kang. I completed my bachelor's and master's degrees at the School of Energy and Power Engineering, Jiangsu University, under the supervision of Professor Aikun Tang."
+  },
+  "topics": [
+    {
+      "id": "transport",
+      "name": "Heat & mass transfer",
+      "description": "Boiling, capillary transport, particle-laden flows and combustion."
+    },
+    {
+      "id": "systems",
+      "name": "Energy systems",
+      "description": "Refrigeration cycles, fuel cells, heat pumps and energy storage."
+    },
+    {
+      "id": "materials",
+      "name": "Thermal materials",
+      "description": "Porous scaffolds and composite phase-change materials."
+    }
+  ],
+  "papers": [
+    {
+      "id": "pub-1",
+      "topic": "transport",
+      "title": "Experimental study on heat transfer characteristics and Capillary-Assisted enhancement of Dual-Phase immersion battery thermal management system",
+      "authors": "Ke Chen, Aikun Tang, Jun Pan, Tao Cai, Xingyu Chen, Leiqi Yang",
+      "year": "2024",
+      "journal": "Energy Conversion and Management",
+      "volume": "322",
+      "pages": "119149",
+      "doi": "10.1016/j.enconman.2024.119149",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0196890424010902-gr1.jpg",
+          "caption": "Capillary-assisted immersion cooling",
+          "credit": "Figure 1 · Energy Conversion and Management, 2024 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-2",
+      "topic": "transport",
+      "title": "Insights into ignition, flame propagation, and emission characteristics of ammonia/hydrogen combustion under intermediate-to-high temperatures and high pressures",
+      "authors": "Tao Cai, Ke Chen, Aikun Tang",
+      "year": "2025",
+      "journal": "Chemical Engineering Journal",
+      "volume": "526",
+      "pages": "171040",
+      "doi": "10.1016/j.cej.2025.171040",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S138589472511886X-gr1.jpg",
+          "caption": "Ammonia and hydrogen combustion",
+          "credit": "Figure 1 · Chemical Engineering Journal, 2025 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-3",
+      "topic": "transport",
+      "title": "Experimental investigation of flow and heat transfer characteristics in single-tube liquid-solid fluidized bed heat exchangers",
+      "authors": "Jiuxuan Xiang, Ke Chen, Weijia Jiang, Aikun Tang, Yi Jin, Hongliang Ding, Tao Cai",
+      "year": "2026",
+      "journal": "International Journal of Heat and Mass Transfer",
+      "volume": "256 (Part 2)",
+      "pages": "128099",
+      "doi": "10.1016/j.ijheatmasstransfer.2025.128099",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0017931025014346-gr1.jpg",
+          "caption": "Liquid–solid fluidized-bed heat exchange",
+          "credit": "Figure 1 · International Journal of Heat and Mass Transfer, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-4",
+      "topic": "transport",
+      "title": "Experimental study on the pool and liquid-film boiling characteristics of SF33 on hydrophilically modified copper foam surface",
+      "authors": "Xingyu Chen, Aikun Tang, Jun Pan, Tao Cai, Ke Chen, Leiqi Yang",
+      "year": "2026",
+      "journal": "International Journal of Heat and Mass Transfer",
+      "volume": "261",
+      "pages": "128559",
+      "doi": "10.1016/j.ijheatmasstransfer.2026.128559",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "/assets/sf33-pool-boiling.svg",
+          "caption": "Pool boiling on 110 PPI copper foam: increases in critical heat flux and heat transfer coefficient.",
+          "credit": "Chart redrawn for this website from the results reported in the published article highlights. Both increases are relative to the smooth surface."
+        }
+      ]
+    },
+    {
+      "id": "pub-5",
+      "topic": "transport",
+      "title": "CFD-DEM simulation of liquid-solid two-phase flow characteristics in slender straight pipes",
+      "authors": "Jiuxuan Xiang, Hongliang Ding, Ke Chen, Aikun Tang, Yi Jin, Kehao Li, Yanlong Guo, Tao Cai",
+      "year": "2026",
+      "journal": "Powder Technology",
+      "volume": "475",
+      "pages": "122337",
+      "doi": "10.1016/j.powtec.2026.122337",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0032591026002263-ga1.jpg",
+          "caption": "CFD–DEM simulation of two-phase flow",
+          "credit": "Graphical abstract · Powder Technology, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-6",
+      "topic": "systems",
+      "title": "Thermodynamic analysis of a liquid air energy storage system integrated with liquefied natural gas cold energy recovery",
+      "authors": "Jiuxuan Xiang, Ke Chen, Aikun Tang, Yi Jin, Tao Cai, Qi Miao, Hongliang Ding",
+      "year": "2026",
+      "journal": "Applied Thermal Engineering",
+      "volume": "283",
+      "pages": "128941",
+      "doi": "10.1016/j.applthermaleng.2025.128941",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S1359431125035331-ga1.jpg",
+          "caption": "Liquid air storage and LNG cold-energy recovery",
+          "credit": "Graphical abstract · Applied Thermal Engineering, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-7",
+      "topic": "systems",
+      "title": "A study on the synergistic effects of compressor speed and refrigerant charge amount in R744 transcritical refrigeration cycle",
+      "authors": "Ke Chen, Weijia Jiang, Jiuxuan Xiang, Aikun Tang, Tao Cai, Shuangyuan Xiong, Zhikun Liu",
+      "year": "2025",
+      "journal": "Applied Thermal Engineering",
+      "volume": "280 (Part 5)",
+      "pages": "128529",
+      "doi": "10.1016/j.applthermaleng.2025.128529",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S1359431125031217-gr1.jpg",
+          "caption": "Transcritical R744 refrigeration",
+          "credit": "Figure 1 · Applied Thermal Engineering, 2025 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-8",
+      "topic": "systems",
+      "title": "Design and operational strategy of a fuel cell cold start system coupled with PTC heating and phase change thermal storage",
+      "authors": "Qian Zhang, Tao Cai, Yibin Zhou, Aikun Tang, Ke Chen",
+      "year": "2026",
+      "journal": "Applied Thermal Engineering",
+      "volume": "292",
+      "pages": "130367",
+      "doi": "10.1016/j.applthermaleng.2026.130367",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S1359431126006757-ga1.jpg",
+          "caption": "Fuel cell cold start and heat storage",
+          "credit": "Graphical abstract · Applied Thermal Engineering, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-9",
+      "topic": "systems",
+      "title": "Study on the enhancement of ventilation air methane thermal oxidation performance through pulverized coal heat supplement",
+      "authors": "Aikun Tang, Leiqi Yang, Jiaze Yang, Lu Xiao, Xingyu Chen, Ke Chen, Tao Cai, Shanshan Shao",
+      "year": "2026",
+      "journal": "Energy",
+      "volume": "356",
+      "pages": "141288",
+      "doi": "10.1016/j.energy.2026.141288",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "/assets/methane-conversion.svg",
+          "caption": "Simulated methane conversion before and after pulverized-coal co-firing.",
+          "credit": "Chart redrawn for this website from the methane conversion values reported in the published abstract."
+        }
+      ]
+    },
+    {
+      "id": "pub-10",
+      "topic": "systems",
+      "title": "Experimental investigation of steel-wool-enhanced phase change heat storage integrated air-source heat pump for winter heating applications",
+      "authors": "Ke Chen, Jianming Li, Jiuxuan Xiang, Aikun Tang, Tao Cai, Chenglin Gu, Qihao Song",
+      "year": "2026",
+      "journal": "Journal of Energy Storage",
+      "volume": "150",
+      "pages": "120515",
+      "doi": "10.1016/j.est.2026.120515",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S2352152X26001799-gr2.jpg",
+          "caption": "Steel-wool-enhanced phase-change storage",
+          "credit": "Figure 2 · Journal of Energy Storage, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-11",
+      "topic": "systems",
+      "title": "Heating Performance Analysis and Operation Optimization of CO2 Secondary Throttle Heat Pump System for Electric Vehicles",
+      "authors": "Weijia Jiang, Ke Chen, Aikun Tang, Tao Cai, Shuangyuan Xiong, Zhikun Liu",
+      "year": "2026",
+      "journal": "International Journal of Refrigeration",
+      "volume": "182",
+      "pages": "357–369",
+      "doi": "10.1016/j.ijrefrig.2025.12.008",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0140700725004694-gr1.jpg",
+          "caption": "CO₂ heat pump for electric vehicles",
+          "credit": "Figure 1 · International Journal of Refrigeration, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "pub-12",
+      "topic": "materials",
+      "title": "Construction of electrostatically self-assembled pomelo peel/carbon nanotube aerogel and the modulation of thermal performance in composite phase change material",
+      "authors": "Jianming Li, Aikun Tang, Yi Jin, Tao Cai, Ke Chen, Shanshan Shao",
+      "year": "2026",
+      "journal": "Biomass and Bioenergy",
+      "volume": "206",
+      "pages": "108614",
+      "doi": "10.1016/j.biombioe.2025.108614",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0961953425010256-gr2.jpg",
+          "caption": "Pomelo-peel and carbon nanotube aerogels",
+          "credit": "Figure 2 · Biomass and Bioenergy, 2026 · Image hosted by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "composite-wick",
+      "topic": "transport",
+      "title": "Experimental study of a functionally zoned copper foam/braided tape composite wick for flat-plate heat pipes",
+      "authors": "Ke Chen, C. Gu, J. Xiang, W. Jiang, A. Tang, T. Cai, Q. Song",
+      "year": "2027",
+      "journal": "International Communications in Heat and Mass Transfer",
+      "volume": "",
+      "pages": "113276",
+      "doi": "",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "/assets/composite-wick.svg",
+          "caption": "Copper foam layers, braided copper tapes and longitudinal vapor channels in the composite wick.",
+          "credit": "Website schematic based on the author’s description of the wick architecture. Not to scale."
+        }
+      ],
+      "source": "https://www.sciencedirect.com/science/article/pii/S0735193326027971"
+    }
+  ]
+}
