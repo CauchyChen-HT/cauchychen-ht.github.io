@@ -56,7 +56,9 @@ function table(target,heading,columns,rows){
   rows.forEach(r=>{const tr=node("tr");r.forEach(v=>tr.append(node("td",v)));t.append(tr);});panel.append(t);
 }
 async function render(){
-  const here=active,c=$("content");c.replaceChildren();$("title").textContent=here;
+  const here=active,c=$("content");
+  const helpSection={"访问统计":"stats","统计设置":"stats","个人资料":"edit","论文":"papers-guide","经历与获奖":"edit","专利":"edit"}[here] || "guide";
+  $("help-link").hash=helpSection;c.replaceChildren();$("title").textContent=here;
   document.querySelectorAll("nav button").forEach(b=>{if(b.textContent===here)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   $("publish").hidden=["工作台","访问统计"].includes(here)&&!dirty;$("publish").disabled=!dirty;
   if(here==="工作台"){startPanel(c);return;}

@@ -81,17 +81,19 @@ function thumbnail(p) {
 }
 const homeFigures = ["composite-wick", "pub-1", "pub-10"].map(id => articles.find(p => p.id === id)).filter(Boolean);
 const featured = [...new Set([...homeFigures, ...selected])].slice(0, 3);
-const fieldLines = '<div class="field-lines" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div>';
+const convectionSource = "https://www.nature.com/articles/s41467-018-04478-0/figures/1";
 page("index.html", "Home", "Academic homepage",
-  '<section class="lab-hero">'+fieldLines+'<div class="lab-copy"><p class="lab-discipline">Heat transfer <span>/</span> Fluid mechanics</p>'+
-  '<h1>'+html(profile.name)+' <small lang="zh">陈科</small></h1><p class="lab-role">'+html(profile.role)+' · '+html(profile.affiliation)+'</p>'+
-  '<p class="lab-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
-  '<figure class="lab-portrait"><img src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"><figcaption>'+html(profile.affiliation)+' · '+html(profile.location)+'</figcaption></figure></section>'+
-  '<section class="lab-topics" aria-label="Research interests">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h2>'+html(t.name)+'</h2><p>'+html(t.description)+'</p></a>').join("")+'</section>'+
-  '<section class="lab-works"><div class="lab-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div><div class="lab-papers">'+
-  featured.map(p=>'<article>'+thumbnail(p)+'<div><p class="lab-journal">'+html(p.journal)+' <span>· '+html(p.year)+'</span></p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+
-  '</div></section><section class="lab-about"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section>',
-  '<link rel="stylesheet" href="assets/home.css?v='+createHash("sha256").update(readFileSync("theme/home.css")).digest("hex").slice(0,10)+'">');
+  '<section class="folio-hero"><div class="folio-intro"><p class="discipline">Heat transfer <span>&amp;</span> fluid mechanics</p>'+
+  '<h1>'+html(profile.name)+' <small lang="zh">陈科</small></h1>'+
+  '<div class="identity-line"><img src="assets/portrait.png" alt="Portrait of '+html(profile.name)+'" width="271" height="355"><div><p>'+html(profile.role)+'</p><span>'+html(profile.affiliation)+' · '+html(profile.location)+'</span></div></div>'+
+  '<p class="intro-text">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
+  '<figure class="convection"><div class="convection-fields" role="img" aria-label="Instantaneous velocity field lines and midplane temperature in simulated Rayleigh–Bénard convection"><div class="field velocity"><span>Velocity field</span></div><div class="field temperature"><span>Temperature field</span></div></div>'+
+  '<figcaption><strong>Rayleigh–Bénard convection</strong><span>'+link(convectionSource,"Pandey et al. · Fig. 1a,c")+' · cropped · '+link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")+'</span></figcaption></figure></section>'+
+  '<section class="research-index"><h2>Research interests</h2><div>'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></section>'+
+  '<section class="folio-works"><div class="folio-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div>'+
+  featured.map(p=>'<article>'+thumbnail(p)+'<div><p class="folio-journal">'+html(p.journal)+' <span> / '+html(p.year)+'</span></p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+'</section>'+
+  '<section class="folio-about"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section>',
+  '<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/home.css?v='+createHash("sha256").update(readFileSync("theme/home.css")).digest("hex").slice(0,10)+'">');
 
 page("research.html", "Research", "Research", '<div class="interior"><h1>Research</h1><nav class="contents" aria-label="Research topics">' + topics.map(t => link("#" + t.id,t.name)).join("") + '</nav>' +
   topics.map(t => {
@@ -140,9 +142,31 @@ if (space && !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(space)) throw new Error("Invalid
 const createEditor = "https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io";
 const editorBase = space ? "https://"+space+"-4181.app.github.dev/" : "";
 const wakeEditor = space ? "https://"+space+".github.dev/" : createEditor;
+const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管理台使用指南</h2>'+
+  '<nav aria-label="指南目录">'+link("#first-login","首次登录")+link("#edit","编辑主页")+link("#stats","查看访问数据")+link("#papers-guide","同步论文")+'</nav>'+
+  '<section id="first-login"><h3>首次进入管理台</h3><ol>'+
+  '<li>在本页点击「启用新版管理台」，使用 <strong>CauchyChen-HT</strong> 登录 GitHub。在创建页面保留默认设置，点击 <strong>Create codespace</strong>（创建工作区）。只需创建一次。</li>'+
+  '<li>等待新工作区启动。若先看到代码编辑器，在底部面板点 <strong>PORTS（端口）</strong>，找到 <strong>4181 · 主页管理</strong>，点击该行的地球图标 <strong>Open in Browser</strong>。面板收起时，从 View → Terminal 打开底部面板，再切换到 PORTS。</li>'+
+  '<li>在「登录个人管理台」页面输入之前设置的管理员密码，保留「设为我的常用管理台」勾选，点击「登录管理台」。看到「工作台」和各个任务按钮即为成功。</li>'+
+  '<li>下次从同一管理入口点击「登录管理台」。遇到休眠时，展开「管理台打不开？」并点击「唤醒我的管理台」，启动后回到本页登录。</li></ol></section>'+
+  '<section id="edit"><h3>修改个人介绍并发布</h3><ol>'+
+  '<li>登录后在「工作台」点 <strong>编辑个人主页</strong>，进入「个人资料」。</li>'+
+  '<li>修改「研究简介」可更新首页姓名下方的研究描述。修改「个人介绍」可更新首页底部的 Academic background。单位、邮箱和个人链接也在本页。</li>'+
+  '<li>点右上角 <strong>保存并发布</strong>。看到「已提交」后，等待 GitHub Pages 部署，再点顶部「查看公开主页」并刷新核对。文案提交前请保持管理页打开。</li></ol>'+
+  '<p>改获奖请点「更新经历与获奖」→ 展开奖项栏目和具体条目。改专利请点「管理专利」。修改后都使用同一个「保存并发布」按钮。</p></section>'+
+  '<section id="stats"><h3>启用统计并看懂图表</h3><ol>'+
+  '<li>在「工作台」点 <strong>查看访问数据</strong>。已有数据时，用「时间范围」切换最近 7 天或 30 天。「每日浏览量」按 UTC 日期汇总，「热门页面」按页面浏览次数排序。</li>'+
+  '<li>首次看到「尚未启用访问统计」，点 <strong>前往启用</strong> → <strong>启用访问统计</strong>。系统会检测接收地址并发布配置。</li>'+
+  '<li>若提示端口尚未公开，回到同一个 GitHub 工作区的 <strong>PORTS</strong> 面板。在 <strong>4182 · 访问统计接收端</strong> 这一行点右键，选 <strong>Port Visibility → Public</strong>，让公开主页可以发送浏览计数。管理员登录用的 <strong>4181 保持 Private</strong>。回管理台再点「启用访问统计」。</li>'+
+  '<li>配置部署后，在普通浏览窗口打开个人主页，再点开一篇论文。回到工作台重新点「查看访问数据」即可刷新。如果浏览器启用了 Do Not Track 或全局隐私控制，该次访问会被跳过。</li></ol>'+
+  '<p>这里统计页面浏览次数，同一人打开两页可以计两次。启用前的访问无法补录；工作区休眠时暂停采集。最近 30 天的记录保存在该工作区。</p></section>'+
+  '<section id="papers-guide"><h3>从 Google Scholar 更新论文</h3><ol>'+
+  '<li>在「工作台」点 <strong>同步与管理论文</strong>，再点 <strong>同步 Google Scholar 并发布</strong>。页面会显示匹配、新增、更新篇数。</li>'+
+  '<li>如遇 Google 人工验证，点击「打开我的 Google Scholar 主页」，选择要导出的论文并导出 CSV。回到管理台展开「Google 要求验证？从 Scholar CSV 导入」，选择文件并点「导入 CSV 并发布」。</li>'+
+  '<li>如需手动修改单篇论文，在搜索框输入标题或作者，展开对应条目编辑，再点「保存并发布」。</li></ol></section></section>';
 page("manage.html", "", "主页管理",
   '<section class="owner-gate" lang="zh-CN"><img src="assets/portrait.png" width="74" height="96" alt=""><p class="gate-name">'+html(profile.name)+' · '+html(profile.affiliation)+'</p>'+
   '<h1>个人主页管理台</h1><p>登录后可以编辑个人资料、同步 Google Scholar 论文和查看访问趋势。</p>'+
   (space ? '<a class="gate-primary" href="'+editorBase+'">登录管理台 →</a><details><summary>管理台打不开？</summary><p>点击下方按钮唤醒工作区，启动后回到此页登录。</p>'+link(wakeEditor,"唤醒我的管理台")+'</details>'
     : '<a class="gate-primary" href="'+createEditor+'">启用新版管理台 →</a><p class="gate-hint">首次使用请以 CauchyChen-HT 登录 GitHub，点击 Create codespace。管理台会自动启动，登录时勾选「设为我的常用管理台」，系统会自动连接。之后在任何设备打开本页均可直接登录。</p><details><summary>已在使用之前的管理台？</summary><p><a href="https://cuddly-meme-4jrgrqqqxq7g27695-4181.app.github.dev/">打开原管理台</a> · <a href="https://cuddly-meme-4jrgrqqqxq7g27695.github.dev/">唤醒原工作区</a></p><p>已有访问记录保存在原工作区。</p></details>')+
-  '</section>', '<link rel="stylesheet" href="assets/owner.css">');
+  '<a class="guide-shortcut" href="#guide">查看图表和编辑操作说明 ↓</a></section>'+ownerGuide, '<link rel="stylesheet" href="assets/owner.css?v=guide2">');
