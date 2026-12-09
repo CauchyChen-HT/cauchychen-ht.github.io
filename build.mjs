@@ -119,7 +119,7 @@ function patentItem(p) {
     html(p.filed)+'</dd></div><div><dt>Published</dt><dd>'+html(p.published)+'</dd></div></dl></article>';
 }
 page("experience.html","Experience","Experience",
-  '<section class="page-mast"><h1>Experience</h1><p>Education, academic appointments and research at KAIST and Jiangsu University.</p></section><div class="cv-layout"><nav class="cv-nav" aria-label="Experience sections">'+
+  '<section class="page-mast"><h1>Experience</h1></section><div class="cv-layout"><nav class="cv-nav" aria-label="Experience sections">'+
   cvSections.map(s=>link("#"+sectionId(s.heading),s.heading)).join("")+'</nav><div>'+cvSections.map(s=>'<section class="cv-section" id="'+sectionId(s.heading)+'"><h2>'+html(s.heading)+'</h2><div class="'+(s.heading==="Awards"?"award-grid":"cv-list")+'">'+
     s.items.map(s.heading==="Patents"?patentItem:cvItem).join("")+'</div></section>').join("")+'</div></div>');
 page("publications.html", "Publications", "Publications", '<div class="interior"><h1>Publications</h1><nav class="contents" aria-label="Publication years">' + years.map(y => link("#y" + y,y)).join("") +
