@@ -68,3 +68,10 @@ footer nav{gap:1.2rem}
 @media(max-width:740px){.wrap{width:calc(100% - 36px)}.bar{min-height:62px}.bar nav{gap:.9rem}.home{grid-template-columns:1fr;gap:2rem;padding:2.25rem 0 3rem}.profile .role{max-width:none}.profile ul{display:flex;flex-wrap:wrap;gap:.3rem 1rem}.topic-grid,.year-group{grid-template-columns:1fr;gap:.65rem}.topic-grid figure{max-width:32rem}.section-head{gap:.5rem}footer .wrap{align-items:start;flex-direction:column}.interior,.detail{padding:2.25rem 0 3rem}}
 @media(max-width:370px){.bar{flex-wrap:wrap;gap:.25rem;padding:.55rem 0}.bar nav a{font-size:.93rem}}
 @media print{header,footer,.contents,.filter,.skip{display:none}.home{display:block}.profile{margin-bottom:1rem}.wrap{width:100%}.record{break-inside:avoid}a{color:inherit}.interior,.detail{padding:0}}
+/* Full-bleed section backgrounds follow the usable page width, including on devices with scrollbars. */
+@supports (width: 1cqw) {
+  html:has(.interior,.page-mast,.detail) { container-type: inline-size; }
+  html body .interior > h1::before, html body .page-mast::before, html body .detail > h1::before {
+    inset-inline: calc(50% - 50cqw);
+  }
+}
