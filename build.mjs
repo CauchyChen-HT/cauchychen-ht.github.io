@@ -62,7 +62,7 @@ function page(file, section, title, content, metadata = "") {
   writeFileSync(join(out, file), markup);
 }
 function record(p) {
-  return '<article class="record">' + thumbnail(p) + '<div><h3>' + link(work(p), p.title) + '</h3><p class="authors">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p></div></article>';
+  return '<article class="record">' + thumbnail(p) + '<div><h4>' + link(work(p), p.title) + '</h4><p class="authors">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p></div></article>';
 }
 function figure(f, p, root) {
   const src = f.src.startsWith("/assets/") ? root + "figures/" + basename(f.src) : url(f.src);
@@ -88,7 +88,7 @@ page("index.html", "Home", "Academic homepage",
   '<div class="identity-line"><img src="assets/portrait.png" alt="Portrait of '+html(profile.name)+'" width="271" height="355"><div><p>'+html(profile.role)+'</p><span>'+html(profile.affiliation)+' · '+html(profile.location)+'</span></div></div>'+
   '<p class="intro-text">'+html(profile.intro)+'</p><nav class="profile-links" aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID")].join("")+'</nav></div></section>'+
   '<section class="research-reach"><div class="shore-width"><h2>Research interests</h2><div class="research-stream">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></div></section>'+
-  '<section class="work-reach"><div class="shore-width"><div class="reach-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div>'+
+  '<section class="work-reach"><div class="shore-width"><div class="reach-heading"><h2>Selected publications</h2>'+link("publications.html#articles","All "+articles.length+" articles →")+'</div>'+
   featured.map(p=>'<article class="home-paper"><time>'+html(p.year)+'</time><div><p class="journal-name">'+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+'</div></section>'+
   '<section class="background-reach"><div class="shore-width"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></div></section>',
   '<link rel="stylesheet" href="assets/home.css?v='+homeCssVersion+'">');
@@ -106,7 +106,7 @@ const years = [...new Set(articles.map(p => p.year))];
 const experience = JSON.parse(readFileSync("data/experience.json", "utf8"));
 const patents = JSON.parse(readFileSync("data/patents.json", "utf8"));
 const sectionId = heading => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const cvSections = [...experience.slice(0, 2), {heading:"Patents", items:patents}, ...experience.slice(2)];
+const categoryScript = '<script defer src="assets/publication-categories.js"></script>';
 function cvItem(item) {
   return '<article class="cv-entry"><div>' + (item.period ? '<p class="cv-date">'+html(item.period)+'</p>' : '') +
     '<h3>'+html(item.title)+'</h3>'+(item.detail?'<p>'+html(item.detail)+'</p>':'')+'</div></article>';
@@ -118,11 +118,16 @@ function patentItem(p) {
 }
 page("experience.html","Experience","Experience",
   '<section class="page-mast"><h1>Experience</h1></section><div class="cv-layout"><nav class="cv-nav" aria-label="Experience sections">'+
-  cvSections.map(s=>link("#"+sectionId(s.heading),s.heading)).join("")+'</nav><div>'+cvSections.map(s=>'<section class="cv-section" id="'+sectionId(s.heading)+'"><h2>'+html(s.heading)+'</h2><div class="'+(s.heading==="Awards"?"award-grid":"cv-list")+'">'+
-    s.items.map(s.heading==="Patents"?patentItem:cvItem).join("")+'</div></section>').join("")+'</div></div>');
-page("publications.html", "Publications", "Publications", '<div class="interior"><h1>Publications</h1><nav class="contents" aria-label="Publication years">' + years.map(y => link("#y" + y,y)).join("") +
-  '</nav><div class="filter" hidden><label for="query">Find a publication</label><input type="search" id="query" placeholder="Title, author, journal or year"><p role="status" id="matches"></p></div>' +
-  years.map(y => '<section class="year-group" id="y' + html(y) + '"><h2>' + html(y) + '</h2><div>' + articles.filter(p => p.year === y).map(record).join("") + '</div></section>').join("") + '</div>');
+  experience.map(s=>link("#"+sectionId(s.heading),s.heading)).join("")+'</nav><div>'+experience.map(s=>'<section class="cv-section" id="'+sectionId(s.heading)+'"><h2>'+html(s.heading)+'</h2><div class="'+(s.heading==="Awards"?"award-grid":"cv-list")+'">'+
+    s.items.map(cvItem).join("")+'</div></section>').join("")+'</div></div>', categoryScript);
+page("publications.html", "Publications", "Publications", '<div class="interior"><h1>Publications</h1>'+
+  '<nav class="publication-categories" aria-label="Publication types">'+link("#articles","Articles ("+articles.length+")")+link("#patents","Patents ("+patents.length+")")+'</nav>'+
+  '<section id="articles" class="publication-type" aria-labelledby="article-heading"><h2 id="article-heading">Articles</h2>'+
+  '<nav class="contents" aria-label="Article years">' + years.map(y => link("#y" + y,y)).join("") +
+  '</nav><div class="filter" hidden><label for="query">Find an article</label><input type="search" id="query" placeholder="Title, author, journal or year"><p role="status" id="matches"></p></div>' +
+  years.map(y => '<section class="year-group" id="y' + html(y) + '"><h3>' + html(y) + '</h3><div>' + articles.filter(p => p.year === y).map(record).join("") + '</div></section>').join("") +
+  '</section><section id="patents" class="publication-type" aria-labelledby="patent-heading"><h2 id="patent-heading">Patents</h2>'+
+  patents.map(patentItem).join("")+'</section></div>', '<link rel="stylesheet" href="assets/publication-categories.css">'+categoryScript);
 
 for (const p of articles) {
   const t = topics.find(t => t.id === p.topic);
@@ -149,7 +154,7 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
   '<li>登录后在「工作台」点 <strong>编辑个人主页</strong>，进入「个人资料」。</li>'+
   '<li>修改「研究简介」可更新首页姓名下方的研究描述。修改「个人介绍」可更新首页底部的 Academic background。单位、邮箱和个人链接也在本页。</li>'+
   '<li>点右上角 <strong>保存并发布</strong>。看到「已提交」后，等待 GitHub Pages 部署，再点顶部「查看公开主页」并刷新核对。文案提交前请保持管理页打开。</li></ol>'+
-  '<p>改获奖请点「更新经历与获奖」→ 展开奖项栏目和具体条目。改专利请点「管理专利」。修改后都使用同一个「保存并发布」按钮。</p></section>'+
+  '<p>改获奖请点「更新经历与获奖」→ 展开奖项栏目和具体条目。改专利请点「管理专利」，发布后可在 '+link("publications.html#patents","Publications → Patents")+' 查看。修改后都使用同一个「保存并发布」按钮。</p></section>'+
   '<section id="stats"><h3>启用统计并看懂图表</h3><ol>'+
   '<li>在「工作台」点 <strong>查看访问数据</strong>。已有数据时，用「时间范围」切换最近 7 天或 30 天。「每日浏览量」按 UTC 日期汇总，「热门页面」按页面浏览次数排序。</li>'+
   '<li>首次看到「尚未启用访问统计」，点 <strong>前往启用</strong> → <strong>启用访问统计</strong>。系统会检测接收地址并发布配置。</li>'+

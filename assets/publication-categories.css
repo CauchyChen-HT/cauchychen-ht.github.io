@@ -1,0 +1,28 @@
+.publication-categories {
+  display: flex; gap: .35rem; align-items: center; margin: 0;
+  position: sticky; top: 0; z-index: 2; padding: .72rem 0;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.publication-categories a {
+  padding: .38rem .95rem; border: 1px solid transparent; border-radius: .2rem;
+  color: var(--link); text-decoration: none; font-weight: 600;
+}
+.publication-categories a:hover { text-decoration: underline; }
+.publication-categories a[aria-current] { background: #214d49; color: #fff; }
+.publication-type { scroll-margin-top: 4.5rem; padding-top: 1.7rem; }
+.publication-type[hidden] { display: none; }
+.publication-type > h2 { font: 400 clamp(1.9rem,3.3vw,2.65rem)/1.22 var(--serif); }
+.publication-type .year-group { scroll-margin-top: 4.5rem; }
+.publication-type .year-group > h3 {
+  border-top: 2px solid var(--current); padding-top: .38em;
+  color: #875738; font: 400 clamp(1.8rem,3vw,2.6rem)/1.15 var(--serif);
+}
+.publication-type .record h4 {
+  margin: 0; font: 400 clamp(1.2rem,1.85vw,1.58rem)/1.33 var(--serif);
+}
+.publication-type .record h4 a { text-decoration: none; color: var(--ink); }
+.publication-type .record h4 a:hover { text-decoration: underline; }
+#patents .patent-entry { margin-block: 1.15rem; }
+@media (max-width:700px) {
+  .publication-type .year-group > h3 { border: 0; }
+}
