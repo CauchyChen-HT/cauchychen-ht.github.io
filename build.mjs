@@ -146,9 +146,10 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
   '<nav aria-label="指南目录">'+link("#first-login","首次登录")+link("#edit","编辑主页")+link("#stats","查看访问数据")+link("#papers-guide","同步论文")+'</nav>'+
   '<section id="first-login"><h3>首次进入管理台</h3><ol>'+
   '<li>在本页点击「启用新版管理台」，使用 <strong>CauchyChen-HT</strong> 登录 GitHub。在创建页面保留默认设置，点击 <strong>Create codespace</strong>（创建工作区）。只需创建一次。</li>'+
-  '<li>等待新工作区启动。若先看到代码编辑器，在底部面板点 <strong>PORTS（端口）</strong>，找到 <strong>4181 · 主页管理</strong>，点击该行的地球图标 <strong>Open in Browser</strong>。面板收起时，从 View → Terminal 打开底部面板，再切换到 PORTS。</li>'+
+  '<li>在代码编辑器底部点 <strong>端口</strong>。如果显示「没有转发的端口」，点蓝色 <strong>转发端口</strong>，输入 <strong>4181</strong> 并按回车。把鼠标放到 4181 那一行，点地球图标 <strong>在浏览器中打开</strong>。管理端口保持专用（Private）。</li>'+
   '<li>在「登录个人管理台」页面输入之前设置的管理员密码，保留「设为我的常用管理台」勾选，点击「登录管理台」。看到「工作台」和各个任务按钮即为成功。</li>'+
   '<li>下次从同一管理入口点击「登录管理台」。遇到休眠时，展开「管理台打不开？」并点击「唤醒我的管理台」，启动后回到本页登录。</li></ol></section>'+
+  '<section id="no-port"><h3>添加了 4181，仍然打不开？</h3><p>如果看到 502 或连接失败，点编辑器底部「终端」，在当前仓库执行下面这行，然后等到出现「管理台已就绪」。</p><pre><code>git pull --ff-only &amp;&amp; bash .devcontainer/start-admin.sh</code></pre><p>点击终端输出的管理台登录地址，或回到「端口」点 4181 旁的地球图标。如果终端报错，保留这条错误消息以便排查。</p></section>'+
   '<section id="edit"><h3>修改个人介绍并发布</h3><ol>'+
   '<li>登录后在「工作台」点 <strong>编辑个人主页</strong>，进入「个人资料」。</li>'+
   '<li>修改「研究简介」可更新首页姓名下方的研究描述。修改「个人介绍」可更新首页底部的 Academic background。单位、邮箱和个人链接也在本页。</li>'+

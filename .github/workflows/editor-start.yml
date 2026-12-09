@@ -1,0 +1,29 @@
+name: Check editor startup
+on:
+  push:
+    paths:
+      - ".devcontainer/start-admin.sh"
+      - "admin/server.mjs"
+      - ".github/workflows/editor-start.yml"
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the private login page and repeat startup
+        env:
+          GITHUB_USER: CauchyChen-HT
+        run: |
+          git switch --detach
+          bash .devcontainer/start-admin.sh
+          curl --fail --silent http://127.0.0.1:4181/ | grep -q 'id="signin"'
+          bash .devcontainer/start-admin.sh
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:4181/api/stats)" = 401
