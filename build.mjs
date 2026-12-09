@@ -60,7 +60,7 @@ function page(file, section, title, content, metadata = "") {
   writeFileSync(join(out, file), markup);
 }
 function record(p) {
-  return '<article class="record"><h3>' + link(work(p), p.title) + '</h3><p class="authors">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p></article>';
+  return '<article class="record">' + thumbnail(p) + '<div><h3>' + link(work(p), p.title) + '</h3><p class="authors">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p></div></article>';
 }
 function figure(f, p, root) {
   const src = f.src.startsWith("/assets/") ? root + "figures/" + basename(f.src) : url(f.src);
@@ -76,17 +76,17 @@ function thumbnail(p) {
   const src = f.src.startsWith("/assets/") ? "figures/" + basename(f.src) : url(f.src);
   return '<a class="thumb" href="' + work(p) + '" aria-label="' + html(p.title) + '"><img loading="lazy" src="' + html(src) + '" alt="' + html(f.caption) + '"></a>';
 }
+const foamPaper = articles.find(p => p.figures.some(f => f.src === "/assets/sf33-copper-foam-fig1.jpg"));
+const cover = foamPaper ? '<a class="cover-plate" href="'+work(foamPaper)+'"><span class="micrograph" role="img" aria-label="Detail of the copper foam surface before modification"></span><span class="plate-caption"><small>Figure 1 · Detail</small><strong>Copper foam surface</strong><span>View publication ↗</span></span></a>' : '';
 page("index.html", "Home", "Academic homepage",
-  '<section class="profile-hero"><div class="hero-text"><p class="affiliation">' + html(profile.affiliation) + ' · ' + html(profile.location) +
-  '</p><h1>' + html(profile.name) + ' <span lang="zh">陈科</span></h1><p class="hero-role">' + html(profile.role) + '</p><p class="hero-intro">' +
-  html(profile.intro) + '</p><nav aria-label="Academic profiles">' + [link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("") +
-  '</nav></div><img class="cv-photo" src="assets/portrait.png" width="271" height="355" alt="Portrait of ' + html(profile.name) + '"></section>' +
-  '<div class="front-content"><section class="front-about"><h2>About</h2><div><p>' + html(profile.background) + '</p>' + link("experience.html#education","Education and experience") +
-  '</div></section><section><div class="section-head"><h2>Research interests</h2>' + link("research.html","Explore research") + '</div><div class="interest-cards">' +
-  topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("") +
-  '</div></section><section><div class="section-head"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications")+'</div><div class="selected-grid">'+
-  selected.map(p=>'<article>'+thumbnail(p)+'<p class="pub-meta">'+html(p.year)+' · '+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3></article>').join("")+
-  '</div></section></div>');
+  '<section class="profile-hero'+(cover?'':' without-cover')+'"><div class="hero-text"><p class="affiliation">'+html(profile.affiliation)+' <span> / </span> '+html(profile.location)+'</p>'+
+  '<div class="identity"><img class="cv-photo" src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"><div><h1>'+html(profile.name)+'</h1><span lang="zh">陈科</span></div></div>'+
+  '<p class="hero-role">'+html(profile.role)+'</p><p class="hero-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+cover+'</section>'+
+  '<div class="front-content"><section><div class="section-head"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div><div class="selected-grid">'+
+  selected.map(p=>'<article>'+thumbnail(p)+'<div class="pub-copy"><p class="pub-meta">'+html(p.year)+' · '+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3></div></article>').join("")+
+  '</div></section><section><div class="section-head"><h2>Research interests</h2>'+link("research.html","Explore research →")+'</div><div class="interest-cards">'+
+  topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+
+  '</div></section><section class="front-about"><h2>About</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section></div>');
 
 page("research.html", "Research", "Research", '<div class="interior"><h1>Research</h1><nav class="contents" aria-label="Research topics">' + topics.map(t => link("#" + t.id,t.name)).join("") + '</nav>' +
   topics.map(t => {
