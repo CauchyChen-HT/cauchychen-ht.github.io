@@ -155,7 +155,12 @@ const admin=http.createServer(async(req,res)=>{
       res.setHeader("Content-Type",type+"; charset=utf-8");
       return res.end(await readFile(join(root,"admin",filename)));
     }
-    if(req.method==="POST" && ((req.headers.origin!==publicAdminOrigin && req.headers["x-form-token"]!==formToken) || req.headers["content-type"]!=="application/json")) throw fail(403,"请求来源无效");
+    if (req.method === "POST") {
+      const mediaType = (req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+      if (mediaType !== "application/json") throw fail(415, "管理请求需要 JSON 格式，请刷新管理台");
+      if (req.headers.origin !== publicAdminOrigin && req.headers["x-form-token"] !== formToken)
+        throw fail(403, "登录页已过期，请刷新页面后重试");
+    }
     const key=(req.headers.cookie||"").match(/(?:^|; )kc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     if(path==="/api/login" && req.method==="POST") {
       const {password}=JSON.parse(await body(req,2048));
