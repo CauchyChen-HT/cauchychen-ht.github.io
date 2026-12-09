@@ -7,7 +7,6 @@ process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const site = JSON.parse(readFileSync("data/portfolio.json", "utf8"));
 const {profile, topics} = site;
 const articles = [...site.papers].sort((a, b) => Number(b.year) - Number(a.year));
-const byTopic = id => articles.filter(p => p.topic === id);
 const html = text => String(text ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const publicUrl = p => p.source || "https://doi.org/" + p.doi;
 const work = p => "papers/" + p.id + ".html";
@@ -64,22 +63,22 @@ function page(file, section, title, content, metadata = "") {
 function record(p) {
   return '<article class="record">' + thumbnail(p) + '<div><h4>' + link(work(p), p.title) + '</h4><p class="authors">' + authorLine(p) + '</p><p class="citation">' + citation(p) + '</p></div></article>';
 }
-function figure(f, p, root) {
-  const src = f.src.startsWith("/assets/") ? root + "figures/" + basename(f.src) : url(f.src);
+function figureSource(f, root = "") {
   if (f.src.startsWith("/assets/") && !existsSync(join("figures",basename(f.src)))) throw new Error("Missing figure: " + f.src);
+  return f.src.startsWith("/assets/") ? root + "figures/" + basename(f.src) : url(f.src);
+}
+function figure(f, p, root) {
+  const src = figureSource(f, root);
   const fullSize = f.original ? url(f.original) : src;
   return '<figure><a href="' + html(fullSize) + '"><img src="' + html(src) + '" alt="' + html(f.caption) + '" loading="lazy"></a><figcaption>' +
     html(f.caption) + '<small>' + html(f.credit) + '</small>' + link(publicUrl(p), "Publisher’s article") + '</figcaption></figure>';
 }
-const selected = articles.filter(p => authorNames(p)[0] === profile.name).slice(0, 3);
 function thumbnail(p) {
   const f = p.figures[0];
   if (!f) return "";
-  const src = f.src.startsWith("/assets/") ? "figures/" + basename(f.src) : url(f.src);
+  const src = figureSource(f);
   return '<a class="thumb" href="' + work(p) + '" aria-label="' + html(p.title) + '"><img loading="lazy" src="' + html(src) + '" alt="' + html(f.caption) + '"></a>';
 }
-const homeFigures = ["composite-wick", "pub-1", "pub-10"].map(id => articles.find(p => p.id === id)).filter(Boolean);
-const featured = [...new Set([...homeFigures, ...selected])].slice(0, 3);
 const homeCssVersion = createHash("sha256").update(readFileSync("theme/home.css")).digest("hex").slice(0, 12);
 page("index.html", "Home", "Academic homepage",
   '<section class="estuary-hero" aria-labelledby="home-name"><div class="shore-width">'+
@@ -88,19 +87,20 @@ page("index.html", "Home", "Academic homepage",
   '<div class="identity-line"><img src="assets/portrait.png" alt="Portrait of '+html(profile.name)+'" width="271" height="355"><div><p>'+html(profile.role)+'</p><span>'+html(profile.affiliation)+' · '+html(profile.location)+'</span></div></div>'+
   '<p class="intro-text">'+html(profile.intro)+'</p><nav class="profile-links" aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID")].join("")+'</nav></div></section>'+
   '<section class="research-reach"><div class="shore-width"><h2>Research interests</h2><div class="research-stream">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></div></section>'+
-  '<section class="work-reach"><div class="shore-width"><div class="reach-heading"><h2>Selected publications</h2>'+link("publications.html#articles","All "+articles.length+" articles →")+'</div>'+
-  featured.map(p=>'<article class="home-paper"><time>'+html(p.year)+'</time><div><p class="journal-name">'+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+'</div></section>'+
   '<section class="background-reach"><div class="shore-width"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></div></section>',
   '<link rel="stylesheet" href="assets/home.css?v='+homeCssVersion+'">');
 
-page("research.html", "Research", "Research", '<div class="interior"><h1>Research</h1><nav class="contents" aria-label="Research topics">' + topics.map(t => link("#" + t.id,t.name)).join("") + '</nav>' +
-  topics.map(t => {
-    const papers = byTopic(t.id);
-    const featured = papers.find(p => p.figures.length);
-    return '<section class="research" id="' + html(t.id) + '"><h2>' + html(t.name) + '</h2><p>' + html(t.description) + '</p><div class="topic-grid"><div><h3>Publications</h3><ul class="related">' +
-      papers.map(p => '<li>' + link(work(p), p.title) + '<span>' + html(p.year) + '</span></li>').join("") + '</ul></div>' +
-      (featured ? figure(featured.figures[0], featured, "") : "") + '</div></section>';
-  }).join("") + '</div>');
+function researchFigure(f) {
+  const src = html(figureSource(f));
+  return '<figure><a href="'+src+'"><img src="'+src+'" loading="lazy" alt="'+html(f.caption)+'"></a>'+
+    (f.caption ? '<figcaption>'+html(f.caption)+'</figcaption>' : '')+'</figure>';
+}
+page("research.html", "Research", "Research", '<div class="interior research-overview"><h1>Research</h1>'+
+  '<nav class="contents" aria-label="Research topics">'+topics.map(t=>link("#"+t.id,t.name)).join("")+'</nav>'+
+  topics.map(t=>'<section class="research research-direction" id="'+html(t.id)+'"><div>'+
+    '<h2>'+html(t.focus || t.name)+'</h2><p>'+html(t.overview || t.description)+'</p></div>'+
+    (t.figures || []).map(researchFigure).join("")+'</section>').join("")+'</div>',
+  '<link rel="stylesheet" href="assets/research-overview.css">');
 
 const years = [...new Set(articles.map(p => p.year))];
 const experience = JSON.parse(readFileSync("data/experience.json", "utf8"));

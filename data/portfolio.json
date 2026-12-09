@@ -15,17 +15,41 @@
     {
       "id": "transport",
       "name": "Heat & mass transfer",
-      "description": "Boiling, capillary transport, particle-laden flows and combustion."
+      "description": "Boiling and liquid return in porous wicks.",
+      "focus": "Capillary transport in two-phase cooling",
+      "overview": "In a flat heat pipe, vapor carries heat away from the hot end while a porous wick draws liquid back. I study how to arrange copper foam and braided copper tape so that returning liquid can reach the evaporating surface while vapor has room to escape.",
+      "figures": [
+        {
+          "src": "/assets/composite-wick-fig1.jpg",
+          "caption": "Copper foam and braided tape form the wick. The arrows trace the liquid and vapor paths through the flat heat pipe."
+        }
+      ]
     },
     {
       "id": "systems",
       "name": "Energy systems",
-      "description": "Refrigeration cycles, fuel cells, heat pumps and energy storage."
+      "description": "Refrigerant flow and heat delivery in CO₂ heat pumps.",
+      "focus": "Heat pumps and refrigeration cycles",
+      "overview": "I study how compressor speed, refrigerant charge and expansion control affect the heat a CO₂ heat pump can deliver and the power it draws. A vehicle heating loop is one example: its valves route refrigerant between heat exchangers inside and outside the cabin.",
+      "figures": [
+        {
+          "src": "/assets/1-s2.0-S0140700725004694-gr1.jpg",
+          "caption": "Refrigerant circuit of a vehicle CO₂ heat pump, showing the compressor, expansion valves and heat exchangers."
+        }
+      ]
     },
     {
       "id": "materials",
       "name": "Thermal materials",
-      "description": "Porous scaffolds and composite phase-change materials."
+      "description": "Carbon scaffolds for phase-change heat storage.",
+      "focus": "Porous materials for thermal storage",
+      "overview": "A phase-change material stores heat as it melts and releases it as it solidifies. I study how porous carbon scaffolds can hold the material in place and conduct heat through it. One approach combines carbon derived from pomelo peel with carbon nanotubes to form an aerogel.",
+      "figures": [
+        {
+          "src": "/assets/1-s2.0-S0961953425010256-gr2.jpg",
+          "caption": "Preparation of pomelo-peel-derived porous carbon and its incorporation into a carbon-nanotube aerogel."
+        }
+      ]
     }
   ],
   "papers": [
