@@ -16,7 +16,10 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.ADMIN_PORT || 4181);
 const origin = "http://127.0.0.1:" + port;
 const inCloud = process.env.CODESPACES === "true";
-const cloudHost = inCloud ? process.env.CODESPACE_NAME + "-" + port + "." + process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN : "";
+const savedWorkspace = JSON.parse(await readFile(join(root, "data/portfolio.json"), "utf8")).adminWorkspace || "";
+const workspaceName = process.env.CODESPACE_NAME || savedWorkspace;
+const forwardingDomain = process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || "app.github.dev";
+const cloudHost = inCloud ? workspaceName + "-" + port + "." + forwardingDomain : "";
 const publicAdminOrigin = inCloud ? "https://" + cloudHost : origin;
 const cookieOptions = "; Path=/; HttpOnly; SameSite=Strict" + (inCloud ? "; Secure" : "");
 const verifier = process.env.HOMEPAGE_ADMIN_VERIFIER || "";
@@ -190,8 +193,8 @@ const admin=http.createServer(async(req,res)=>{
       }finally{s.syncing=false;}
     }
     if(path==="/api/workspace/bind" && req.method==="POST"){
-      const name=process.env.CODESPACE_NAME || "";
-      if(!inCloud || !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(name) || process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN!=="app.github.dev") throw fail(422,"请在 GitHub 云端管理台中进行绑定。");
+      const name=workspaceName;
+      if(!inCloud || !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(name) || forwardingDomain!=="app.github.dev") throw fail(422,"请在 GitHub 云端管理台中进行绑定。");
       const input=JSON.parse(await body(req,256));
       if(!s.documents || !s.base || input.base!==s.base) throw fail(409,"请重新载入管理台后再绑定。");
       const documents=structuredClone(s.documents);
@@ -200,7 +203,7 @@ const admin=http.createServer(async(req,res)=>{
     }
     if(path==="/api/collector/check" && req.method==="POST"){
       if(!inCloud)throw fail(422,"请在 GitHub Codespaces 中使用此按钮。");
-      const host=process.env.CODESPACE_NAME+"-4182."+process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;
+      const host=workspaceName+"-4182."+forwardingDomain;
       const endpoint="https://"+host;
       let ok=false;
       try{const r=await fetch(endpoint+"/health",{redirect:"manual",signal:AbortSignal.timeout(6000)});ok=r.ok && (await r.json()).collector==="ke-chen-pageviews-v1";}catch{}
