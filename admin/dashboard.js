@@ -25,11 +25,28 @@ function showStats(target, data, connected){
     barPanel.append(bars,ends,node("small","空列表示当天没有收到访问记录。"));
   }else barPanel.append(node("p","这段时间尚无访问记录。采集服务收到第一次访问后，趋势图将在这里显示。"));
   target.append(barPanel);
+  const names = new Intl.DisplayNames(["zh-CN"],{type:"region"});
+  const countryName = code => code ? names.of(code) : "未知";
+  const source = node("section");source.className="panel";
+  source.append(node("h2","访客网络来源"));
+  const countries = data.countries || [];
+  const located = countries.reduce((sum,row)=>sum+row.views,0);
+  source.append(node("p","过去 "+days+" 天共 "+total+" 次浏览，其中 "+located+" 次可识别国家或地区。每次打开页面计一次。"));
+  for(const row of countries){
+    const line=node("div");line.className="rank";
+    const meter=node("meter");meter.min=0;meter.max=countries[0].views;meter.value=row.views;
+    meter.setAttribute("aria-label",countryName(row.country)+" "+row.views+" 次浏览");
+    line.append(node("span",countryName(row.country)),meter,node("strong",row.views));source.append(line);
+  }
+  if(data.geoReady===false)source.append(node("p","离线地理库暂不可用。已取得的 IP 可在地理库就绪后解析。"));
+  const credit=node("a","DB-IP");credit.href="https://db-ip.com/";credit.rel="noopener";credit.target="_blank";
+  const geoNote=node("small");geoNote.append("IP 归属地由 ",credit," 提供，表示网络出口。VPN、校园网和移动网络会影响定位。");source.append(geoNote);
+  target.append(source);
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const when = new Intl.DateTimeFormat("zh-CN", {dateStyle:"short", timeStyle:"medium", hour12:false});
   if (data.recent?.length) {
-    table(target, "最近访问（最多 100 条）", ["访问时间（"+zone+"）","页面"],
-      data.recent.map(event => [when.format(new Date(event.time)), event.path]));
+    table(target, "最近访问（最多 100 条）", ["访问时间（"+zone+"）","访客 IP","国家 / 地区","省 / 州","访问页面"],
+      data.recent.map(event => [when.format(new Date(event.time)), event.ip || "未取得", countryName(event.country), event.region || "未知", event.path]));
   } else {
     const empty = node("section");
     empty.className = "panel";

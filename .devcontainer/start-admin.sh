@@ -15,6 +15,7 @@ fi
 export STATS_DIR="$(git rev-parse --absolute-git-dir)/ke-chen-admin"
 mkdir -p "$STATS_DIR"
 chmod 700 "$STATS_DIR"
+nohup bash .devcontainer/update-geo.sh "$STATS_DIR/geo" >"$STATS_DIR/geo-update.log" 2>&1 </dev/null &
 if [ -z "${HOMEPAGE_ADMIN_VERIFIER:-}" ] && [ -r "$STATS_DIR/password-verifier" ]; then
   HOMEPAGE_ADMIN_VERIFIER=$(cat "$STATS_DIR/password-verifier")
   export HOMEPAGE_ADMIN_VERIFIER

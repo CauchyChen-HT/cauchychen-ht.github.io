@@ -1,4 +1,5 @@
 import {readScholar, readCSV, mergePublications} from "./scholar.mjs";
+import {visitorAddress, locationDatabase} from "./visitor-location.mjs";
 import http from "node:http";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -48,7 +49,11 @@ db.exec(`CREATE TABLE IF NOT EXISTS page_events (
   visited_at TEXT NOT NULL, path TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS page_events_time ON page_events(visited_at);`);
-const recordEvent = db.prepare("INSERT INTO page_events(visited_at,path) VALUES(?,?)");
+if (!db.prepare("PRAGMA table_info(page_events)").all().some(column => column.name === "ip")) {
+  db.exec("ALTER TABLE page_events ADD COLUMN ip TEXT");
+}
+const loadLocations = locationDatabase(join(statsDir,"geo"));
+const recordEvent = db.prepare("INSERT INTO page_events(visited_at,path,ip) VALUES(?,?,?)");
 const countView = db.prepare("INSERT INTO views VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1");
 function clean() {
   db.exec("DELETE FROM views WHERE day < date('now','-29 days')");
@@ -230,8 +235,18 @@ const admin=http.createServer(async(req,res)=>{
       clean();
       const days=queryUrl.searchParams.get("days")==="7"?7:30;
       const cutoff="-"+(days-1)+" days";
-      const recent=db.prepare("SELECT visited_at AS time,path FROM page_events WHERE visited_at>=date('now',?) ORDER BY visited_at DESC,rowid DESC LIMIT 100").all(cutoff);
-      return send(res,200,{days,recent,today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path LIMIT 50").all(cutoff)});
+      const recent=db.prepare("SELECT visited_at AS time,path,ip FROM page_events WHERE visited_at>=date('now',?) ORDER BY visited_at DESC,rowid DESC LIMIT 100").all(cutoff);
+      const geo = await loadLocations();
+      const counts = new Map();
+      const places = new Map();
+      const byAddress = db.prepare("SELECT ip,COUNT(*) AS views FROM page_events WHERE visited_at>=date('now',?) AND ip IS NOT NULL GROUP BY ip").all(cutoff);
+      for (const row of byAddress) {
+        const place = geo.lookup(row.ip);
+        places.set(row.ip, place);
+        if (place.country) counts.set(place.country,(counts.get(place.country)||0)+row.views);
+      }
+      const countries = [...counts].map(([country,views])=>({country,views})).sort((a,b)=>b.views-a.views || a.country.localeCompare(b.country));
+      return send(res,200,{days,geoReady:geo.ready,countries,recent:recent.map(row=>({...row,...places.get(row.ip)})),today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path LIMIT 50").all(cutoff)});
     }
     throw fail(404,"地址不存在");
   } catch(e){send(res,e.status || (e instanceof SyntaxError ? 400 : 500),{error:e.status?e.message:"请求未完成，请检查输入或网络连接"});}
@@ -248,7 +263,7 @@ const collector=http.createServer(async(req,res)=>{
     db.exec("BEGIN");
     try {
       countView.run(now.slice(0,10),page);
-      recordEvent.run(now,page);
+      recordEvent.run(now,page,visitorAddress(req,inCloud));
       db.exec("COMMIT");
     } catch (error) {
       db.exec("ROLLBACK");

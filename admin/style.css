@@ -42,3 +42,6 @@ main { padding-block: clamp(20px,3.8vw,46px); }
 .daily-bar svg { fill: #367e71; }
 .rank meter { accent-color: #367e71; }
 @media (max-width:740px) {header {padding-inline:14px}#menu {border-top:0}}
+
+.panel:has(table) { overflow-x: auto; }
+.panel td { overflow-wrap: anywhere; }

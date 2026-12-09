@@ -156,7 +156,7 @@ for (const p of articles) {
 }
 if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"><h1>Visit statistics</h1><p>This site uses Matomo to count page views. The tracker runs without analytics cookies. Your browser sends page and connection information to ' + html(new URL(analyticsUrl).host) + '.</p><p>' + link("mailto:" + profile.email,profile.email) + '</p></div>');
 console.log("Built homepage, research, publications and " + articles.length + " article pages.");
-if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site counts page views by day and page for 30 days. The counter sends the page path to ' + html(new URL(collector).host) + '. It stores no IP addresses, visitor identifiers or cookies and respects Do Not Track.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
+if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site records page views for up to 30 days. The page path is sent to ' + html(new URL(collector).host) + '. The private dashboard uses the network IP address, when available, to estimate the country and province or state with an offline DB-IP database. The counter sets no cookies and honors Do Not Track and Global Privacy Control.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
 
 // Only a GitHub-verified owner session can register the active private editor.
 const space = site.adminWorkspace || "";
