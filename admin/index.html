@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主页管理 · Ke Chen</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><strong>Ke Chen <span>/ 主页管理</span></strong><button id="logout" hidden>退出</button></header><main>
+<section id="login"><h1>登录管理台</h1><p>使用 CauchyChen-HT 的 GitHub 令牌登录。令牌只在本机服务内存中保留，退出后清除。</p><form id="signin"><label>GitHub 个人访问令牌<input id="token" type="password" required autocomplete="off"></label><button>登录</button></form><p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">创建细粒度令牌</a>，仓库选择 cauchychen-ht.github.io，Contents 权限选择 Read and write。</p></section>
+<section id="desk" hidden><nav aria-label="管理栏目"></nav><div class="heading"><h1 id="title"></h1><button id="publish" hidden>保存并发布</button></div><section id="content"></section></section>
+<p id="status" role="status" aria-live="polite"></p></main></body></html>

@@ -99,9 +99,10 @@
       "kind": "Journal article",
       "figures": [
         {
-          "src": "/assets/sf33-pool-boiling.svg",
-          "caption": "Pool boiling on 110 PPI copper foam: increases in critical heat flux and heat transfer coefficient.",
-          "credit": "Chart redrawn for this website from the results reported in the published article highlights. Both increases are relative to the smooth surface."
+          "src": "/assets/sf33-copper-foam-fig1.jpg",
+          "original": "https://ars.els-cdn.com/content/image/1-s2.0-S0017931026002358-gr1_lrg.jpg",
+          "caption": "Copper foam surface treatment and micrographs before and after hydrophilic modification.",
+          "credit": "Figure 1 · International Journal of Heat and Mass Transfer · Original journal figure published by Elsevier."
         }
       ]
     },
@@ -129,7 +130,7 @@
       "topic": "systems",
       "title": "Thermodynamic analysis of a liquid air energy storage system integrated with liquefied natural gas cold energy recovery",
       "authors": "Jiuxuan Xiang, Ke Chen, Aikun Tang, Yi Jin, Tao Cai, Qi Miao, Hongliang Ding",
-      "year": "2026",
+      "year": "2025",
       "journal": "Applied Thermal Engineering",
       "volume": "283",
       "pages": "128941",
@@ -141,7 +142,8 @@
           "caption": "Liquid air storage and LNG cold-energy recovery",
           "credit": "Graphical abstract · Applied Thermal Engineering, 2026 · Image hosted by Elsevier."
         }
-      ]
+      ],
+      "issueYear": "2026"
     },
     {
       "id": "pub-7",
@@ -194,9 +196,10 @@
       "kind": "Journal article",
       "figures": [
         {
-          "src": "/assets/methane-conversion.svg",
-          "caption": "Simulated methane conversion before and after pulverized-coal co-firing.",
-          "credit": "Chart redrawn for this website from the methane conversion values reported in the published abstract."
+          "src": "/assets/methane-oxidizer-fig1.jpg",
+          "original": "https://ars.els-cdn.com/content/image/1-s2.0-S0360544226013940-gr1_lrg.jpg",
+          "caption": "Pulverized-coal feed system, combustion chamber and gas paths in the three-bed regenerative thermal oxidizer.",
+          "credit": "Figure 1 · Energy · Original journal figure published by Elsevier."
         }
       ]
     },
@@ -224,7 +227,7 @@
       "topic": "systems",
       "title": "Heating Performance Analysis and Operation Optimization of CO2 Secondary Throttle Heat Pump System for Electric Vehicles",
       "authors": "Weijia Jiang, Ke Chen, Aikun Tang, Tao Cai, Shuangyuan Xiong, Zhikun Liu",
-      "year": "2026",
+      "year": "2025",
       "journal": "International Journal of Refrigeration",
       "volume": "182",
       "pages": "357–369",
@@ -236,7 +239,8 @@
           "caption": "CO₂ heat pump for electric vehicles",
           "credit": "Figure 1 · International Journal of Refrigeration, 2026 · Image hosted by Elsevier."
         }
-      ]
+      ],
+      "issueYear": "2026"
     },
     {
       "id": "pub-12",
@@ -261,21 +265,62 @@
       "id": "composite-wick",
       "topic": "transport",
       "title": "Experimental study of a functionally zoned copper foam/braided tape composite wick for flat-plate heat pipes",
-      "authors": "Ke Chen, C. Gu, J. Xiang, W. Jiang, A. Tang, T. Cai, Q. Song",
+      "authors": "Ke Chen, Chenglin Gu, Jiuxuan Xiang, Weijia Jiang, Aikun Tang, Tao Cai, Qihao Song",
       "year": "2027",
       "journal": "International Communications in Heat and Mass Transfer",
-      "volume": "",
+      "volume": "183",
       "pages": "113276",
       "doi": "",
       "kind": "Journal article",
       "figures": [
         {
-          "src": "/assets/composite-wick.svg",
-          "caption": "Copper foam layers, braided copper tapes and longitudinal vapor channels in the composite wick.",
-          "credit": "Website schematic based on the author’s description of the wick architecture. Not to scale."
+          "src": "/assets/composite-wick-fig1.jpg",
+          "original": "https://ars.els-cdn.com/content/image/1-s2.0-S0735193326027971-gr1_lrg.jpg",
+          "caption": "Composite wick architecture, vapor and liquid paths, and exploded view of the flat-plate heat pipe.",
+          "credit": "Figure 1 · International Communications in Heat and Mass Transfer · Original journal figure published by Elsevier."
         }
       ],
       "source": "https://www.sciencedirect.com/science/article/pii/S0735193326027971"
+    },
+    {
+      "id": "perovskite-ammonia",
+      "topic": "transport",
+      "title": "Experimental study on the enhancement of Ammonia/Air microscale combustion by modified perovskite catalysts",
+      "authors": "Qihao Song, Aikun Tang, Han Zhang, Tao Cai, Chenglin Gu, Ke Chen",
+      "year": "2027",
+      "journal": "Fuel",
+      "volume": "431 (Part B)",
+      "pages": "141942",
+      "doi": "10.1016/j.fuel.2026.141942",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0016236126036975-gr1.jpg",
+          "caption": "Experimental study on the enhancement of Ammonia/Air microscale combustion by modified perovskite catalysts",
+          "credit": "Figure 1. Fuel. Original figure published by Elsevier."
+        }
+      ]
+    },
+    {
+      "id": "plasma-methane",
+      "topic": "transport",
+      "title": "Mechanistic study of the regulatory effects of key discharge parameters on plasma-assisted microscale methane combustion",
+      "authors": "Chenglin Gu, Chang Liu, Ke Chen, Aikun Tang, Tao Cai, Qihao Song",
+      "year": "2026",
+      "issueYear": "2027",
+      "journal": "Chemical Engineering Science",
+      "volume": "339 (Part A)",
+      "pages": "125219",
+      "doi": "10.1016/j.ces.2026.125219",
+      "kind": "Journal article",
+      "figures": [
+        {
+          "src": "https://ars.els-cdn.com/content/image/1-s2.0-S0009250926019342-gr1.jpg",
+          "caption": "Mechanistic study of the regulatory effects of key discharge parameters on plasma-assisted microscale methane combustion",
+          "credit": "Figure 1. Chemical Engineering Science. Original figure published by Elsevier."
+        }
+      ]
     }
-  ]
+  ],
+  "collectorUrl": ""
 }

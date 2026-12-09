@@ -1,0 +1,71 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
+const labels={name:"名称",role:"职称或身份",affiliation:"单位",location:"所在地",intro:"研究简介",email:"邮箱",background:"个人介绍",scholar:"Google Scholar",github:"GitHub",orcid:"ORCID",id:"ID",topic:"研究方向 ID",title:"标题",authors:"作者（英文逗号分隔）",year:"Scholar 年份",issueYear:"卷期年份",journal:"期刊",volume:"卷",pages:"页码或文章号",doi:"DOI",kind:"成果类型",figures:"论文配图",src:"图片地址",original:"原图链接",caption:"图注",credit:"图源",source:"出版商链接",heading:"栏目",items:"条目",detail:"说明",period:"日期或期间",chinese:"中文名称",application:"申请号",publication:"公开号",filed:"申请日",published:"公开日",inventors:"发明人",applicant:"申请人",status:"状态",url:"记录链接",description:"说明",collectorUrl:"统计接收地址"};
+const templates={papers:{id:"",topic:"transport",title:"",authors:"",year:"",issueYear:"",journal:"",volume:"",pages:"",doi:"",kind:"Journal article",figures:[]},topics:{id:"",name:"",description:""},figures:{src:"",caption:"",credit:""},items:{title:"",period:"",detail:""},experience:{heading:"",items:[]},patents:{title:"",chinese:"",application:"",publication:"",filed:"",published:"",inventors:"",applicant:"",status:"Published application",url:""}};
+let docs,base,dirty=false,active="访问统计";
+const sections=["访问统计","个人资料","研究方向","论文","经历与获奖","专利","统计设置"];
+function note(text){$("status").textContent=text;}
+async function api(path,body){
+  const response=await fetch("/api/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"请求失败");
+  return data;
+}
+function setDirty(){dirty=true;$("publish").disabled=false;note("有未发布的修改");}
+function button(text,action){const b=node("button",text);b.type="button";b.onclick=action;return b;}
+function field(container,obj,key){
+  const value=obj[key];
+  if(Array.isArray(value)){container.append(node("h3",labels[key]||key));list(container,value,key);return;}
+  const label=node("label",labels[key]||key);
+  const input=node(["intro","background","description","detail","caption","title","authors","inventors"].includes(key)?"textarea":"input");
+  input.value=value??"";
+  input.oninput=()=>{obj[key]=input.value;setDirty();};
+  label.append(input);container.append(label);
+}
+function list(container,values,key){
+  const box=node("div");container.append(box);
+  function item(obj,open=false){
+    const detail=node("details");detail.open=open;
+    const summary=node("summary",obj.title||obj.name||obj.heading||obj.caption||"新条目");detail.append(summary);
+    for(const k of Object.keys(obj))field(detail,obj,k);
+    detail.addEventListener("input",()=>{summary.textContent=obj.title||obj.name||obj.heading||obj.caption||"新条目";});
+    detail.append(button("移除此项",()=>{if(confirm("从本次编辑中移除这个条目？")){values.splice(values.indexOf(obj),1);detail.remove();setDirty();}}));
+    box.append(detail);
+  }
+  values.forEach(obj=>item(obj));
+  container.append(button("添加条目",()=>{const obj=structuredClone(templates[key]);values.push(obj);item(obj,true);setDirty();}));
+}
+function table(target,heading,columns,rows){
+  const panel=node("div");panel.className="panel";panel.append(node("h2",heading));target.append(panel);
+  if(!rows.length){panel.append(node("p","暂无访问记录"));return;}
+  const t=node("table"),h=node("tr");
+  columns.forEach(c=>h.append(node("th",c)));t.append(h);
+  rows.forEach(r=>{const tr=node("tr");r.forEach(v=>tr.append(node("td",v)));t.append(tr);});panel.append(t);
+}
+async function render(){
+  const here=active,c=$("content");c.replaceChildren();$("title").textContent=here;
+  document.querySelectorAll("nav button").forEach(b=>{if(b.textContent===here)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  $("publish").hidden=here==="访问统计";$("publish").disabled=!dirty;
+  if(here==="访问统计"){
+    if(!docs.portfolio.collectorUrl)c.append(node("p","公开主页尚未启用统计。配置可访问的 HTTPS 接收地址后，这里会显示最近 30 天的页面浏览量。"));
+    const s=await api("stats");if(active!==here)return;
+    table(c,"每日浏览量（UTC）",["日期","浏览量"],s.daily.map(x=>[x.day,x.views]));
+    table(c,"按页面统计",["页面","浏览量"],s.pages.map(x=>[x.path,x.views]));return;
+  }
+  if(here==="个人资料"){Object.keys(docs.portfolio.profile).forEach(k=>field(c,docs.portfolio.profile,k));return;}
+  if(here==="统计设置"){field(c,docs.portfolio,"collectorUrl");c.append(node("p","填写公网 HTTPS 地址，以 /visit 结尾。留空即关闭。只将统计端口 4182 接入反向代理。"));return;}
+  const [obj,k]={"研究方向":[docs.portfolio,"topics"],"论文":[docs.portfolio,"papers"],"经历与获奖":[docs,"experience"],"专利":[docs,"patents"]}[here];
+  list(c,obj[k],k);
+}
+async function openDesk(){
+  const data=await api("site");docs=data.documents;base=data.base;dirty=false;
+  docs.portfolio.collectorUrl??="";$("login").hidden=true;$("desk").hidden=false;$("logout").hidden=false;
+  await render();
+}
+sections.forEach(s=>document.querySelector("nav").append(button(s,async()=>{active=s;try{await render();}catch(e){note(e.message);}})));
+$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{token:$("token").value});$("token").value="";await openDesk();note("");}catch(err){note(err.message);}};
+$("publish").onclick=async()=>{if(!dirty)return;$("publish").disabled=true;$("desk").inert=true;note("正在生成页面并提交到 GitHub…");try{const r=await api("publish",{base,documents:docs});base=r.sha;dirty=false;note(r.unchanged?"没有内容变动":"已提交 "+base.slice(0,8)+"。GitHub Pages 正在部署。");}catch(e){note(e.message);}finally{$("desk").inert=false;$("publish").disabled=!dirty;}};
+$("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});

@@ -1,0 +1,32 @@
+:root{--ink:#1b3137;--muted:#51656a;--link:#116067;--line:#d4dfdc;--serif:'Baskervville',Georgia,'Times New Roman',serif;--paper:#f8f8f4;--copper:#aa5b39}
+body{background:var(--paper)}header{background:#fafbf8;border-top:0}.wrap{width:min(1150px,calc(100% - 64px))}.bar{min-height:76px}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:600}.brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:8px;background:#143e43;color:#fff;font:600 15px Georgia,serif;letter-spacing:-.045em}
+header nav a{font-weight:550}header [aria-current]{box-shadow:inset 0 -2px var(--copper);color:#144e52}
+.profile-hero,.page-mast{background:linear-gradient(118deg,#123639 0%,#194a4e 65%,#296066 100%);color:#fff;border-radius:18px}
+.profile-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,236px);align-items:center;gap:clamp(1.5rem,6vw,6rem);padding:clamp(1.8rem,5vw,4.5rem);margin-top:1.7rem;position:relative;overflow:hidden}
+.profile-hero:before,.page-mast:before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:4px;background:#d79b6e}
+.profile-hero h1{font-size:clamp(3.2rem,6.2vw,5.5rem);line-height:1.02;color:#fffcf4;letter-spacing:-.05em}
+.profile-hero h1 span{font:400 clamp(1.35rem,2.5vw,2.25rem) 'Microsoft YaHei',sans-serif;letter-spacing:.12em;color:#d6e9e4;white-space:nowrap}
+.affiliation,.pub-meta,.cv-date{font-size:.9rem;font-weight:650;color:var(--link);letter-spacing:.025em}
+.affiliation{color:#c3e1d9;margin:0 0 1.15rem}.hero-role{font-size:1.3rem;margin:.8rem 0}.hero-intro{max-width:50ch;color:#e1ece9;font-size:1.05rem;line-height:1.6}
+.profile-hero nav{gap:.5rem;flex-wrap:wrap;margin-top:1.3rem}.profile-hero nav a{border:1px solid #81a6a5;padding:.34rem .82rem;border-radius:5px;color:#fff;text-decoration:none;font-size:.94rem}
+.profile-hero nav a:hover{background:#e5efea;color:#11363a}.cv-photo{width:100%;height:auto;max-width:236px;display:block;border:5px solid #e2e2ce;border-radius:12px;box-shadow:0 12px 27px #092d3155}
+.front-content{padding:2.4rem 0 4.5rem}.front-content>section+section{margin-top:3rem}.front-about{display:grid;grid-template-columns:minmax(140px,24%) 1fr;gap:1rem}.front-about p{margin:0 0 .45rem;max-width:76ch}
+.section-head{padding-bottom:1rem}.interest-cards,.selected-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.interest-cards>a,.selected-grid article,.award-grid article{border:1px solid var(--line);border-radius:10px;background:#fff;padding:1.25rem}
+.interest-cards>a{text-decoration:none;border-top:3px solid #326568}.interest-cards>a:nth-child(2){border-top-color:#a96c43}.interest-cards>a:nth-child(3){border-top-color:#70835c}.interest-cards h3{font-size:1.4rem}.interest-cards p{color:var(--muted);margin:.6rem 0 0;font-size:1rem}.interest-cards>a:hover{background:#eef3ef}
+.selected-grid article{overflow:hidden;padding:0 0 1.2rem}.selected-grid article>h3,.selected-grid .pub-meta{margin:.8rem 1.15rem}.selected-grid h3{font-size:1.17rem;line-height:1.35}.selected-grid h3 a{text-decoration:none}
+.thumb{display:grid;place-items:center;height:170px;padding:12px;background:white;border-bottom:1px solid var(--line)}.thumb img{max-width:100%;max-height:145px;object-fit:contain}
+.page-mast{position:relative;padding:2.2rem clamp(1.5rem,4vw,3.5rem);margin:1.7rem 0 2rem}.page-mast h1{font-size:clamp(2.7rem,4.8vw,4.1rem)}.page-mast p{margin:.5rem 0 0;color:#d2e5e1}
+.cv-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:clamp(1.8rem,5vw,4.2rem);padding-bottom:4rem}.cv-nav{position:sticky;top:20px;align-self:start;display:grid;gap:0;border-left:2px solid #b5cbc5}.cv-nav a{padding:.44rem .85rem;text-decoration:none}.cv-nav a:hover{background:#e6efea}
+.cv-section{scroll-margin-top:1.3rem}.cv-section+.cv-section{margin-top:2.5rem}.cv-section h2{border-bottom:1px solid var(--line);padding-bottom:.7rem;margin-bottom:1rem}
+.cv-entry{padding:.35rem 0 1.1rem}.cv-entry h3,.patent-entry h3{font-size:1.27rem}.cv-entry p,.patent-entry p{margin:.25rem 0}.cv-entry p:not(.cv-date),.patent-entry p[lang]{color:var(--muted)}
+.award-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}.award-grid article{background:#eaf1ea;border-top:3px solid #729488}.award-grid article:first-child{background:#f6eee2;border-top-color:#bd8758}
+.patent-entry{border-left:3px solid #b7cec6;padding:.7rem 0 .7rem 1.1rem;margin:1rem 0}.patent-entry h3 a{text-decoration:none}.patent-entry p[lang]{font-size:.96rem}
+.patent-meta{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;margin:.7rem 0 0;font-size:.88rem}.patent-meta dt{color:var(--muted)}.patent-meta dd{margin:0;color:var(--ink)}
+.interior>.contents{background:#e9efeb;border-radius:8px;border:0;padding:.8rem 1.1rem;margin:1rem 0}.year-group{border-bottom:1px solid var(--line)}.year-group h2{color:var(--link)}
+.detail figure,.topic-grid figure{border:1px solid var(--line);background:#fff;padding:1rem;border-radius:10px}
+footer{background:#e8eeea}footer .wrap>span{font-family:var(--serif);font-size:1.05rem}
+@media(max-width:780px){.wrap{width:calc(100% - 36px)}.bar{gap:.4rem}.bar nav{gap:.75rem}.profile-hero{grid-template-columns:minmax(0,1fr) 145px;gap:1rem;padding:1.5rem}.cv-layout{grid-template-columns:1fr;gap:1.5rem}.cv-nav{position:static;display:flex;flex-wrap:wrap;border:0;border-bottom:1px solid var(--line)}.cv-nav a{padding:.28rem .52rem}.interest-cards,.selected-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.front-about{grid-template-columns:1fr}}
+@media(max-width:580px){.bar{flex-wrap:wrap;padding:.65rem 0}.bar nav{gap:.82rem}.bar nav a{font-size:.9rem}.profile-hero{display:grid;grid-template-columns:minmax(0,1fr);padding:1.35rem}.cv-photo{grid-row:1;width:108px;border-width:3px;border-radius:7px}.hero-text{grid-row:2}.profile-hero h1{font-size:3.25rem}.hero-role{font-size:1.13rem}.interest-cards,.selected-grid,.award-grid{grid-template-columns:1fr}.page-mast{margin-top:1rem}.front-content>section+section{margin-top:2rem}.thumb{height:195px}.thumb img{max-height:175px}}
+@media print{.cv-nav{display:none}.cv-layout{display:block}.page-mast,.profile-hero{background:#fff;color:#172e33}.hero-role,.hero-intro,.profile-hero h1,.affiliation{color:var(--ink)}.cv-photo{max-width:110px}.patent-entry,.cv-entry{break-inside:avoid}}

@@ -1,5 +1,40 @@
 [
   {
+    "heading": "Education",
+    "items": [
+      {
+        "title": "PhD studies in thermal sciences",
+        "period": "KAIST · In progress",
+        "detail": "Daejeon, South Korea. Advisor: Professor Joon Sang Kang."
+      },
+      {
+        "title": "M.E. in Power Engineering and Engineering Thermophysics",
+        "period": "Jiangsu University · 2023–2026",
+        "detail": "School of Energy and Power Engineering. Advisor: Professor Aikun Tang."
+      },
+      {
+        "title": "B.E. in Energy and Power Engineering",
+        "period": "Jiangsu University · 2019–2023",
+        "detail": "School of Energy and Power Engineering."
+      }
+    ]
+  },
+  {
+    "heading": "Awards",
+    "items": [
+      {
+        "title": "National Scholarship for Graduate Students",
+        "period": "September 2025",
+        "detail": "National Scholarship, China."
+      },
+      {
+        "title": "First-Class Graduate Academic Scholarship",
+        "period": "Three consecutive academic years",
+        "detail": "Jiangsu University."
+      }
+    ]
+  },
+  {
     "heading": "Research experience",
     "items": [
       {
@@ -55,17 +90,17 @@
     ]
   },
   {
-    "heading": "Awards",
+    "heading": "Technical skills",
     "items": [
       {
-        "title": "First-prize graduate scholarship",
-        "period": "Jiangsu University · 2023",
-        "detail": "Top 15%."
+        "title": "Modeling and simulation",
+        "period": "CAD and computational fluid dynamics",
+        "detail": "SolidWorks, AutoCAD, SpaceClaim, NX (UG), Ansys Fluent, COMSOL and STAR-CCM+."
       },
       {
-        "title": "Second-prize undergraduate scholarship",
-        "period": "Jiangsu University · 2020",
-        "detail": "Top 10%."
+        "title": "Data analysis",
+        "period": "",
+        "detail": "MATLAB and Origin."
       }
     ]
   }
