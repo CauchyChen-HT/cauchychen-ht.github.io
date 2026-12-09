@@ -1,0 +1,52 @@
+/* The home page alone carries the thermal-fluid identity. */
+:root { --lab-ink:#132c39; --lab-blue:#185575; --lab-copper:#a9532b; --lab-rule:#ced9df; }
+body { background:#f9faf8; }
+header { background:#112d3b; border:0; border-bottom:1px solid #365261; }
+header .brand, header [aria-current] { color:#fff; }
+header nav a { color:#d2e0e6; }
+header nav a:hover, header .brand:hover { color:#ffd3ad; }
+header [aria-current] { box-shadow:inset 0 -2px #ecaa76; }
+main.wrap { width:min(1120px,calc(100% - 64px)); }
+.lab-hero { isolation:isolate; position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:clamp(24px,7vw,96px); padding:clamp(35px,5.2vw,76px) clamp(5px,4vw,56px); color:white; }
+.lab-hero::before { content:""; position:absolute; z-index:-2; inset:0 calc((100% - 100vw)/2); background:linear-gradient(105deg,#112d3b 15%,#193e50 68%,#244e5e); }
+body { overflow-x:clip; }
+.lab-discipline,.lab-journal,.lab-portrait figcaption { font:600 .74rem/1.5 "IBM Plex Mono",Consolas,monospace; letter-spacing:.05em; }
+.lab-discipline { margin:0 0 .8rem; color:#f9cba6; text-transform:uppercase; }
+.lab-discipline span { margin:0 .4rem; color:#87b5c3; }
+.lab-hero h1 { font:normal clamp(3.6rem,7.1vw,6.3rem)/1.04 Georgia,serif; letter-spacing:-.065em; }
+.lab-hero h1 small { font:400 1.12rem/1.4 system-ui,sans-serif; color:#c8dbe2; letter-spacing:.14em; white-space:nowrap; }
+.lab-role { font-size:clamp(1.06rem,2vw,1.4rem); color:#fff; margin:.8rem 0 .4rem; }
+.lab-intro { max-width:52ch; color:#d2e1e7; margin:.35rem 0 1.5rem; line-height:1.6; }
+.lab-hero nav { gap:.65rem 1.25rem; }.lab-hero nav a { color:#f5f5ee; text-decoration-color:#7196a6; font-size:.93rem; }
+.lab-portrait { position:relative; width:clamp(142px,17vw,193px); margin:0; }
+.lab-portrait img { width:100%; height:auto; display:block; border:4px solid #eae7df; }
+.lab-portrait figcaption { color:#d0e1e7; padding:0; border:0; font-size:.7rem; }
+.field-lines { pointer-events:none; position:absolute; overflow:hidden; inset:0 min(-8vw,-30px) 0 45%; z-index:-1; mask-image:linear-gradient(90deg,transparent,#000 30%); }
+.field-lines i { display:block; position:absolute; left:6%; top:var(--offset,10%); width:125%; height:75%; border:1px solid transparent; border-top-color:rgba(137,194,209,.34); border-radius:48% 55% 0 0; transform:rotate(-18deg); }
+.field-lines i:nth-child(2){--offset:18%}.field-lines i:nth-child(3){--offset:26%}.field-lines i:nth-child(4){--offset:34%}.field-lines i:nth-child(5){--offset:42%}.field-lines i:nth-child(6){--offset:50%}.field-lines i:nth-child(7){--offset:58%}.field-lines i:nth-child(8){--offset:66%}.field-lines i:nth-child(9){--offset:74%}
+.lab-topics { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--lab-rule); }
+.lab-topics a { padding:1.65rem 1.3rem 1.55rem; text-decoration:none; color:var(--lab-ink); border-top:3px solid #4985a1; }
+.lab-topics a:nth-child(2){border-color:#4f8888}.lab-topics a:nth-child(3){border-color:#be8057}
+.lab-topics a+a { border-left:1px solid var(--lab-rule); }
+.lab-topics h2 { font:600 clamp(1rem,1.8vw,1.27rem)/1.35 var(--sans); letter-spacing:-.025em; }
+.lab-topics p { color:#465c67; font-size:.94rem; margin:.38rem 0 0; line-height:1.45; }
+.lab-topics a:hover { background:#edf2f3; }
+.lab-works,.lab-about { margin:clamp(2.4rem,5vw,4.5rem) 0; }
+.lab-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem 1rem; flex-wrap:wrap; border-bottom:2px solid var(--lab-ink); padding-bottom:.8rem; }
+.lab-works h2,.lab-about h2 { color:var(--lab-ink); font-size:clamp(1.85rem,3.3vw,2.6rem); }
+.lab-heading a,.lab-about a { color:var(--lab-blue); font-weight:600; font-size:.94rem; }
+.lab-papers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}
+.lab-papers article {padding:1.5rem 0;border-bottom:1px solid var(--lab-rule);min-width:0}
+.lab-papers article:first-child {grid-column:1/-1;display:grid;grid-template-columns:minmax(210px,.83fr) minmax(0,1.35fr);align-items:center;gap:clamp(1rem,4vw,3rem)}
+.lab-papers .thumb { height:160px; display:grid; place-items:center; background:white; padding:10px; border:1px solid var(--lab-rule); }
+.lab-papers .thumb img {width:100%;height:100%;max-height:136px;object-fit:contain}
+.lab-papers article:first-child .thumb {height:206px}.lab-papers article:first-child img{max-height:182px}
+.lab-journal { color:var(--lab-copper); margin:1rem 0 .45rem; letter-spacing:0; }
+.lab-journal span { white-space:nowrap; }
+.lab-papers h3 {font-size:clamp(1.24rem,2.25vw,1.65rem); line-height:1.26;}
+.lab-papers article:first-child h3 {font-size:clamp(1.5rem,2.8vw,2.12rem)}
+.lab-papers h3 a {color:var(--lab-ink);text-decoration:none}.lab-papers h3 a:hover {text-decoration:underline}
+.lab-papers .authors {color:#51626b;font-size:.9rem}.lab-about {display:grid;grid-template-columns:1fr 2fr;gap:2rem}.lab-about p{margin:0 0 1rem}
+footer {background:#112d3b}
+@media(prefers-reduced-motion:no-preference){.field-lines {animation:field-arrive 1.4s ease-out both}@keyframes field-arrive{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}.lab-topics a{transition:background-color .18s}}
+@media(max-width:680px){main.wrap{width:calc(100% - 32px)}.lab-hero {padding:30px 0;column-gap:16px;row-gap:.75rem;align-items:center;grid-template-columns:minmax(0,1fr) 78px}.lab-copy{display:contents}.lab-discipline{grid-column:1/-1;margin:0}.lab-hero h1{grid-column:1;font-size:clamp(2.85rem,10vw,3.9rem)}.lab-hero h1 small{font-size:.9rem}.lab-role{grid-column:1;margin:0;font-size:1rem}.lab-intro,.lab-copy nav{grid-column:1/-1;margin:0}.lab-portrait{grid-column:2;grid-row:2/4;width:78px}.lab-portrait figcaption{display:none}.field-lines{inset:0 -16px 0 48%}.lab-topics{grid-template-columns:1fr}.lab-topics a,.lab-topics a+a{border:0;border-left:3px solid #4985a1;border-bottom:1px solid var(--lab-rule);padding:.75rem 1rem}.lab-topics a:nth-child(2){border-left-color:#4f8888}.lab-topics a:nth-child(3){border-left-color:#be8057}.lab-topics p{margin:.2rem 0}.lab-about,.lab-papers,.lab-papers article:first-child{display:block}.lab-papers article:first-child .thumb{height:175px}.lab-papers article:first-child img{max-height:150px}.lab-about h2{margin-bottom:.75rem}}

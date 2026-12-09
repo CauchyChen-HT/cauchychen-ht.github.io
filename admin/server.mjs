@@ -189,6 +189,15 @@ const admin=http.createServer(async(req,res)=>{
         return send(res,200,{...changes,...result});
       }finally{s.syncing=false;}
     }
+    if(path==="/api/workspace/bind" && req.method==="POST"){
+      const name=process.env.CODESPACE_NAME || "";
+      if(!inCloud || !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(name) || process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN!=="app.github.dev") throw fail(422,"请在 GitHub 云端管理台中进行绑定。");
+      const input=JSON.parse(await body(req,256));
+      if(!s.documents || !s.base || input.base!==s.base) throw fail(409,"请重新载入管理台后再绑定。");
+      const documents=structuredClone(s.documents);
+      documents.portfolio.adminWorkspace=name;
+      return send(res,200,await publish(s,{base:input.base,documents}));
+    }
     if(path==="/api/collector/check" && req.method==="POST"){
       if(!inCloud)throw fail(422,"请在 GitHub Codespaces 中使用此按钮。");
       const host=process.env.CODESPACE_NAME+"-4182."+process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN;

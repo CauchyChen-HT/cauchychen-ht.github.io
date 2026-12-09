@@ -7,9 +7,9 @@ function showStats(target, data, connected){
   const select=node("select");
   for(const n of [7,30]){const option=node("option","最近 "+n+" 天");option.value=n;option.selected=n===days;select.append(option);}
   label.append(select);barPanel.append(label);
-  select.onchange=async()=>{select.disabled=true;try{const next=await api("stats?days="+select.value);if(active===sections[0]){target.replaceChildren();showStats(target,next,connected);}}catch(e){note(e.message);}finally{select.disabled=false;}};
+  select.onchange=async()=>{select.disabled=true;try{const next=await api("stats?days="+select.value);if(active==="访问统计"){target.replaceChildren();showStats(target,next,connected);}}catch(e){note(e.message);}finally{select.disabled=false;}};
   barPanel.append(node("h2","每日浏览量"),node("p","过去 "+days+" 天共记录 "+total+" 次页面浏览（UTC）。"));
-  if(!connected)barPanel.append(node("p","当前主页尚未连接采集地址。可在「统计设置」中启用。"));
+  if(!connected)barPanel.append(node("p","尚未启用访问统计。"),button("前往启用",()=>go("统计设置")));
   if(total){
     const counts=new Map(data.daily.map(r=>[r.day,r.views]));
     const bars=node("div");bars.className="daily-bars";

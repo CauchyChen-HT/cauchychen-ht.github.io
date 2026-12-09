@@ -3,8 +3,8 @@ const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const labels={name:"名称",role:"职称或身份",affiliation:"单位",location:"所在地",intro:"研究简介",email:"邮箱",background:"个人介绍",scholar:"Google Scholar",github:"GitHub",orcid:"ORCID",id:"ID",topic:"研究方向 ID",title:"标题",authors:"作者（英文逗号分隔）",year:"Scholar 年份",issueYear:"卷期年份",journal:"期刊",volume:"卷",pages:"页码或文章号",doi:"DOI",kind:"成果类型",figures:"论文配图",src:"图片地址",original:"原图链接",caption:"图注",credit:"图源",source:"出版商链接",heading:"栏目",items:"条目",detail:"说明",period:"日期或期间",chinese:"中文名称",application:"申请号",publication:"公开号",filed:"申请日",published:"公开日",inventors:"发明人",applicant:"申请人",status:"状态",url:"记录链接",description:"说明",collectorUrl:"统计接收地址"};
 const templates={papers:{id:"",topic:"transport",title:"",authors:"",year:"",issueYear:"",journal:"",volume:"",pages:"",doi:"",kind:"Journal article",figures:[]},topics:{id:"",name:"",description:""},figures:{src:"",caption:"",credit:""},items:{title:"",period:"",detail:""},experience:{heading:"",items:[]},patents:{title:"",chinese:"",application:"",publication:"",filed:"",published:"",inventors:"",applicant:"",status:"Published application",url:""}};
-let docs,base,dirty=false,active="访问统计";
-const sections=["访问统计","个人资料","研究方向","论文","经历与获奖","专利","统计设置"];
+let docs,base,dirty=false,active="工作台";
+const sections=["工作台","访问统计","个人资料","研究方向","论文","经历与获奖","专利","统计设置"];
 function note(text){$("status").textContent=text;}
 async function api(path,body){
   const response=await fetch("/api/"+path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -15,9 +15,17 @@ async function api(path,body){
 function setDirty(){dirty=true;$("publish").disabled=false;note("有未发布的修改");}
 function button(text,action){const b=node("button",text);b.type="button";b.onclick=action;return b;}
 function field(container,obj,key){
+  if(key==="scholarId" || key==="id")return;
   const value=obj[key];
   if(Array.isArray(value)){container.append(node("h3",labels[key]||key));list(container,value,key);return;}
   const label=node("label",labels[key]||key);
+  if(key==="topic"){
+    const select=node("select");
+    for(const t of [...docs.portfolio.topics,{id:"unassigned",name:"待归类"}]){
+      const option=node("option",t.name);option.value=t.id;select.append(option);
+    }
+    select.value=value;select.onchange=()=>{obj.topic=select.value;setDirty();};label.textContent="研究方向";label.append(select);container.append(label);return;
+  }
   const input=node(["intro","background","description","detail","caption","title","authors","inventors"].includes(key)?"textarea":"input");
   input.value=value??"";
   input.oninput=()=>{obj[key]=input.value;setDirty();};
@@ -34,7 +42,11 @@ function list(container,values,key){
     box.append(detail);
   }
   values.forEach(obj=>item(obj));
-  container.append(button("添加条目",()=>{const obj=structuredClone(templates[key]);values.push(obj);item(obj,true);setDirty();}));
+  if(key==="papers"){
+    const search=node("input");search.type="search";search.placeholder="按标题或作者查找论文";search.setAttribute("aria-label",search.placeholder);
+    search.oninput=()=>{const q=search.value.toLocaleLowerCase().trim();[...box.children].forEach((child,i)=>{child.hidden=!((values[i].title+" "+values[i].authors).toLocaleLowerCase().includes(q));});};container.insertBefore(search,box);
+  }
+  container.append(button("添加条目",()=>{const obj=structuredClone(templates[key]);if(key==="papers"||key==="topics"){obj.id=(key==="papers"?"paper-":"topic-")+crypto.randomUUID();if(key==="papers")obj.topic=docs.portfolio.topics[0]?.id||"unassigned";}values.push(obj);item(obj,true);setDirty();}));
 }
 function table(target,heading,columns,rows){
   const panel=node("div");panel.className="panel";panel.append(node("h2",heading));target.append(panel);
@@ -46,27 +58,65 @@ function table(target,heading,columns,rows){
 async function render(){
   const here=active,c=$("content");c.replaceChildren();$("title").textContent=here;
   document.querySelectorAll("nav button").forEach(b=>{if(b.textContent===here)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
-  $("publish").hidden=here==="访问统计";$("publish").disabled=!dirty;
+  $("publish").hidden=["工作台","访问统计"].includes(here)&&!dirty;$("publish").disabled=!dirty;
+  if(here==="工作台"){startPanel(c);return;}
   if(here==="访问统计"){
     const s=await api("stats");if(active===here)showStats(c,s,!!docs.portfolio.collectorUrl);return;
   }
   if(here==="个人资料"){Object.keys(docs.portfolio.profile).forEach(k=>field(c,docs.portfolio.profile,k));return;}
   if(here==="统计设置"){
-    field(c,docs.portfolio,"collectorUrl");
-    c.append(node("p","统计端口为 4182。云端工作区休眠期间会暂停记录。启用后从下一次访问起计数，数据保存在当前工作区。"));
-    c.append(button("检测并使用当前云端采集地址",async()=>{try{const r=await api("collector/check",{});docs.portfolio.collectorUrl=r.url;setDirty();await render();note("已检测到可用的采集器，点击「发布」启用。");}catch(e){note(e.message);}}));return;
+    const advanced=node("details");advanced.append(node("summary","自定义采集地址"));field(advanced,docs.portfolio,"collectorUrl");
+    c.append(node("p","启用后从下次访问起计数。工作区休眠时暂停采集，已有记录保存在同一工作区。"));
+    c.append(button("启用访问统计",async()=>{
+      if(dirty){note("请先发布当前编辑，再启用访问统计。");return;}
+      $("desk").inert=true;
+      try{const r=await api("collector/check",{});const draft=structuredClone(docs);draft.portfolio.collectorUrl=r.url;
+        await api("publish",{base,documents:draft});await openDesk();note("采集设置已发布，网站部署后开始记录。");
+      }catch(e){note(e.message);}finally{$("desk").inert=false;}
+    }),advanced);return;
   }
   if(here==="论文")scholarControls(c);
   const [obj,k]={"研究方向":[docs.portfolio,"topics"],"论文":[docs.portfolio,"papers"],"经历与获奖":[docs,"experience"],"专利":[docs,"patents"]}[here];
   list(c,obj[k],k);
+}
+const currentWorkspace=location.hostname.match(/^([a-z0-9-]+)-4181\.app\.github\.dev$/)?.[1];
+$("bind-option").hidden=!currentWorkspace;
+function startPanel(c){
+  if(currentWorkspace && docs.portfolio.adminWorkspace!==currentWorkspace){
+    const setup=node("div");setup.className="setup";setup.append(node("h2","把此管理台绑定到个人主页"),node("p","绑定后，换手机或电脑都能从主页的管理入口直接登录。"));
+    setup.append(button("绑定此管理台",async()=>{
+      if(dirty){note("请先发布当前编辑。");return;}
+      $("desk").inert=true;
+      try{await api("workspace/bind",{base});await openDesk();note("绑定已提交。GitHub Pages 部署后，管理入口将直接连接这里。");}catch(e){note(e.message);}finally{$("desk").inert=false;}
+    }));c.append(setup);
+  }
+  const tasks=node("div");tasks.className="tasks";
+  for(const [name,desc,tab] of [
+    ["编辑个人主页","修改个人介绍、单位与联系方式","个人资料"],
+    ["同步与管理论文",docs.portfolio.papers.length+" 篇论文 · Google Scholar 同步、添加与修改","论文"],
+    ["查看访问数据","每日浏览趋势与热门页面","访问统计"],
+    ["更新经历与获奖","教育背景、学术经历与荣誉","经历与获奖"],
+    ["管理专利",docs.patents.length+" 项专利记录","专利"],
+    ["调整研究方向","编辑首页的研究主题与简介","研究方向"]
+  ]){
+    const b=button("",()=>go(tab));b.className="task";b.append(node("strong",name),node("small",desc));tasks.append(b);
+  }
+  c.append(tasks);
 }
 async function openDesk(){
   const data=await api("site");docs=data.documents;base=data.base;dirty=false;
   docs.portfolio.collectorUrl??="";$("login").hidden=true;$("desk").hidden=false;$("logout").hidden=false;
   await render();
 }
-sections.forEach(s=>document.querySelector("nav").append(button(s,async()=>{active=s;try{await render();}catch(e){note(e.message);}})));
-$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");}catch(err){note(err.message);}};
+async function go(section){active=section;try{await render();}catch(e){note(e.message);}}
+sections.forEach(s=>$("menu").append(button(s,()=>go(s))));
+$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");
+    if(currentWorkspace && $("remember-space").checked && docs.portfolio.adminWorkspace!==currentWorkspace){
+      $("desk").inert=true;
+      try{await api("workspace/bind",{base});await openDesk();note("已设为常用管理台。部署后可从个人主页直接登录。");}
+      catch(error){note("已登录。常用入口绑定失败："+error.message);}
+      finally{$("desk").inert=false;}
+    }}catch(err){note(err.message);}};
 $("publish").onclick=async()=>{if(!dirty)return;$("publish").disabled=true;$("desk").inert=true;note("正在生成页面并提交到 GitHub…");try{const r=await api("publish",{base,documents:docs});base=r.sha;dirty=false;note(r.unchanged?"没有内容变动":"已提交 "+base.slice(0,8)+"。GitHub Pages 正在部署。");}catch(e){note(e.message);}finally{$("desk").inert=false;$("publish").disabled=!dirty;}};
 $("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});

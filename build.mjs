@@ -79,21 +79,19 @@ function thumbnail(p) {
   const src = f.src.startsWith("/assets/") ? "figures/" + basename(f.src) : url(f.src);
   return '<a class="thumb" href="' + work(p) + '" aria-label="' + html(p.title) + '"><img loading="lazy" src="' + html(src) + '" alt="' + html(f.caption) + '"></a>';
 }
+const homeFigures = ["composite-wick", "pub-1", "pub-10"].map(id => articles.find(p => p.id === id)).filter(Boolean);
+const featured = [...new Set([...homeFigures, ...selected])].slice(0, 3);
+const fieldLines = '<div class="field-lines" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div>';
 page("index.html", "Home", "Academic homepage",
-  '<section class="profile-hero"><div class="hero-text"><p class="affiliation">'+html(profile.affiliation)+' <span> / </span> '+html(profile.location)+'</p>'+
-  '<div class="identity"><h1>'+html(profile.name)+'</h1><span lang="zh">陈科</span></div>'+
-  '<p class="hero-role">'+html(profile.role)+'</p><p class="hero-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
-  '<img class="cv-photo" src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"></section>'+
-  '<section class="thermal-demo" aria-labelledby="thermal-title" hidden><div class="thermal-copy"><h2 id="thermal-title">Heat in a moving fluid</h2><p id="thermal-description">Flow carries the heat pulse downstream as it spreads and cools.</p>'+
-  '<div class="thermal-modes" role="group" aria-label="Flow condition"><button type="button" data-flow="off" aria-pressed="false">Still fluid</button><button type="button" data-flow="on" aria-pressed="true">With flow</button></div></div>'+
-  '<div class="thermal-graphic"><canvas aria-label="Temperature field of a spreading heat pulse" role="img" aria-describedby="thermal-description"></canvas>'+
-  '<div class="thermal-toolbar"><span class="thermal-scale">Cooler <i aria-hidden="true"></i> Warmer</span><button type="button" id="thermal-motion">Pause</button></div></div></section>'+
-  '<div class="front-content"><section><div class="section-head"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div><div class="selected-grid">'+
-  selected.map(p=>'<article>'+thumbnail(p)+'<div class="pub-copy"><p class="pub-meta">'+html(p.year)+' · '+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3></div></article>').join("")+
-  '</div></section><section><div class="section-head"><h2>Research interests</h2>'+link("research.html","Explore research →")+'</div><div class="interest-cards">'+
-  topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+
-  '</div></section><section class="front-about"><h2>About</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section></div>',
-  '<link rel="stylesheet" href="assets/thermal.css"><script defer src="assets/thermal.js"></script>');
+  '<section class="lab-hero">'+fieldLines+'<div class="lab-copy"><p class="lab-discipline">Heat transfer <span>/</span> Fluid mechanics</p>'+
+  '<h1>'+html(profile.name)+' <small lang="zh">陈科</small></h1><p class="lab-role">'+html(profile.role)+' · '+html(profile.affiliation)+'</p>'+
+  '<p class="lab-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
+  '<figure class="lab-portrait"><img src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"><figcaption>'+html(profile.affiliation)+' · '+html(profile.location)+'</figcaption></figure></section>'+
+  '<section class="lab-topics" aria-label="Research interests">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h2>'+html(t.name)+'</h2><p>'+html(t.description)+'</p></a>').join("")+'</section>'+
+  '<section class="lab-works"><div class="lab-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div><div class="lab-papers">'+
+  featured.map(p=>'<article>'+thumbnail(p)+'<div><p class="lab-journal">'+html(p.journal)+' <span>· '+html(p.year)+'</span></p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+
+  '</div></section><section class="lab-about"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section>',
+  '<link rel="stylesheet" href="assets/home.css?v='+createHash("sha256").update(readFileSync("theme/home.css")).digest("hex").slice(0,10)+'">');
 
 page("research.html", "Research", "Research", '<div class="interior"><h1>Research</h1><nav class="contents" aria-label="Research topics">' + topics.map(t => link("#" + t.id,t.name)).join("") + '</nav>' +
   topics.map(t => {
@@ -136,4 +134,15 @@ if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"
 console.log("Built homepage, research, publications and " + articles.length + " article pages.");
 if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site counts page views by day and page for 30 days. The counter sends the page path to ' + html(new URL(collector).host) + '. It stores no IP addresses, visitor identifiers or cookies and respects Do Not Track.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
 
-page("manage.html", "", "Manage site", '<section class="detail" lang="zh-CN"><h1>个人主页管理</h1><p>使用 CauchyChen-HT 登录 GitHub，再输入管理员密码即可编辑主页、发布修改和查看统计。</p><p><a href="https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io?quickstart=1">打开或唤醒云端管理台 →</a></p><p>首次载入新版，可在上一步选择 Create a new codespace。之后选择 Resume 即可继续使用同一管理台和访问记录。若登录页没有自动打开，在 Ports（端口）中打开 4181。</p></section>');
+// Only a GitHub-verified owner session can register the active private editor.
+const space = site.adminWorkspace || "";
+if (space && !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(space)) throw new Error("Invalid workspace name");
+const createEditor = "https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io";
+const editorBase = space ? "https://"+space+"-4181.app.github.dev/" : "";
+const wakeEditor = space ? "https://"+space+".github.dev/" : createEditor;
+page("manage.html", "", "主页管理",
+  '<section class="owner-gate" lang="zh-CN"><img src="assets/portrait.png" width="74" height="96" alt=""><p class="gate-name">'+html(profile.name)+' · '+html(profile.affiliation)+'</p>'+
+  '<h1>个人主页管理台</h1><p>登录后可以编辑个人资料、同步 Google Scholar 论文和查看访问趋势。</p>'+
+  (space ? '<a class="gate-primary" href="'+editorBase+'">登录管理台 →</a><details><summary>管理台打不开？</summary><p>点击下方按钮唤醒工作区，启动后回到此页登录。</p>'+link(wakeEditor,"唤醒我的管理台")+'</details>'
+    : '<a class="gate-primary" href="'+createEditor+'">启用新版管理台 →</a><p class="gate-hint">首次使用请以 CauchyChen-HT 登录 GitHub，点击 Create codespace。管理台会自动启动，登录时勾选「设为我的常用管理台」，系统会自动连接。之后在任何设备打开本页均可直接登录。</p><details><summary>已在使用之前的管理台？</summary><p><a href="https://cuddly-meme-4jrgrqqqxq7g27695-4181.app.github.dev/">打开原管理台</a> · <a href="https://cuddly-meme-4jrgrqqqxq7g27695.github.dev/">唤醒原工作区</a></p><p>已有访问记录保存在原工作区。</p></details>')+
+  '</section>', '<link rel="stylesheet" href="assets/owner.css">');
