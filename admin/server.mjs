@@ -44,8 +44,15 @@ const statsDir = process.env.STATS_DIR || join(homedir(), ".ke-chen-homepage");
 await mkdir(statsDir, {recursive:true, mode:0o700});
 const db = new DatabaseSync(join(statsDir, "views.sqlite"));
 db.exec("CREATE TABLE IF NOT EXISTS views(day TEXT NOT NULL,path TEXT NOT NULL,n INTEGER NOT NULL,PRIMARY KEY(day,path))");
+db.exec(`CREATE TABLE IF NOT EXISTS page_events (
+  visited_at TEXT NOT NULL, path TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS page_events_time ON page_events(visited_at);`);
+const recordEvent = db.prepare("INSERT INTO page_events(visited_at,path) VALUES(?,?)");
+const countView = db.prepare("INSERT INTO views VALUES(?,?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1");
 function clean() {
   db.exec("DELETE FROM views WHERE day < date('now','-29 days')");
+  db.exec("DELETE FROM page_events WHERE visited_at < date('now','-29 days')");
   for (const [key,s] of sessionStore) if (s.until <= Date.now()) sessionStore.delete(key);
 }
 clean();
@@ -223,7 +230,8 @@ const admin=http.createServer(async(req,res)=>{
       clean();
       const days=queryUrl.searchParams.get("days")==="7"?7:30;
       const cutoff="-"+(days-1)+" days";
-      return send(res,200,{days,today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path LIMIT 50").all(cutoff)});
+      const recent=db.prepare("SELECT visited_at AS time,path FROM page_events WHERE visited_at>=date('now',?) ORDER BY visited_at DESC,rowid DESC LIMIT 100").all(cutoff);
+      return send(res,200,{days,recent,today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path LIMIT 50").all(cutoff)});
     }
     throw fail(404,"地址不存在");
   } catch(e){send(res,e.status || (e instanceof SyntaxError ? 400 : 500),{error:e.status?e.message:"请求未完成，请检查输入或网络连接"});}
@@ -235,7 +243,17 @@ const collector=http.createServer(async(req,res)=>{
     if(req.headers.dnt==="1" || req.headers["sec-gpc"]==="1") {res.writeHead(204);return res.end();}
     const path=await body(req,256);
     if(!/^\/(?:index\.html|research\.html|experience\.html|publications\.html|privacy\.html|papers\/[a-z0-9-]{1,100}\.html)?$/.test(path)) return send(res,400,{});
-    db.prepare("INSERT INTO views VALUES(date('now'),?,1) ON CONFLICT(day,path) DO UPDATE SET n=n+1").run(path==="/index.html"?"/":path);
+    const now = new Date().toISOString();
+    const page = path === "/index.html" ? "/" : path;
+    db.exec("BEGIN");
+    try {
+      countView.run(now.slice(0,10),page);
+      recordEvent.run(now,page);
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
     res.writeHead(204,{"Access-Control-Allow-Origin":publicOrigin,Vary:"Origin"});res.end();
   } catch(e){send(res,e.status||500,{});}
 });

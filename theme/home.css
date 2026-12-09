@@ -1,91 +1,131 @@
-@font-face {
-  font-family:"Instrument Serif"; src:url("fonts/instrument-serif.woff2") format("woff2");
-  font-style:normal; font-weight:400; font-display:swap;
-}
-@font-face {
-  font-family:"IBM Plex Sans"; src:url("fonts/ibm-plex-sans.woff2") format("woff2");
-  font-style:normal; font-weight:100 700; font-display:swap;
-}
+/* A dark estuary opens into lighter, quieter bands of reading space. */
 :root {
-  --paper:#f7f5ef; --ink:#242a27; --muted:#535e59; --rust:#944a2b;
-  --line:#d4d2c8; --link:#294f51;
-  --serif:"Instrument Serif",Georgia,serif; --sans:"IBM Plex Sans","Segoe UI",sans-serif;
+  --ink: #152f32;
+  --muted: #4a6061;
+  --paper: #f6f5ed;
+  --link: #1c5558;
+  --line: #cad4cb;
+  --serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --sans: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --measure: 1160px;
+  --gutter: clamp(22px, 6vw, 90px);
 }
-body {background:var(--paper);color:var(--ink);font:1.04rem/1.62 var(--sans)}
-.wrap,main.wrap {width:min(1232px,calc(100% - clamp(40px,9vw,152px)))}
-header {background:var(--paper);border:0;border-bottom:1px solid var(--line)}
-header .bar {min-height:70px}
-header .brand {color:var(--ink);font:400 1.85rem/1 var(--serif);letter-spacing:-.018em}
-header nav {gap:clamp(1rem,2.4vw,2.25rem)}
-header nav a {color:#47534c;font-size:.93rem}
-header [aria-current]{color:var(--ink);box-shadow:inset 0 -2px #a85631}
-header nav a:hover,header .brand:hover {color:var(--rust)}
-.folio-hero {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(26px,4.4vw,76px);padding:clamp(35px,5vw,76px) 0}
-.folio-intro {min-width:0}
-.discipline,.folio-journal {font:550 .76rem/1.5 var(--sans);color:var(--rust);letter-spacing:.075em}
-.discipline {margin:0 0 .7rem;text-transform:uppercase}
-.discipline span {font:italic 1.08em Georgia,serif;letter-spacing:0;margin:0 .14em}
-.folio-intro h1 {display:flex;align-items:baseline;flex-wrap:wrap;gap:.18em;font:400 clamp(4.75rem,8.4vw,8.4rem)/.98 var(--serif);letter-spacing:-.036em;margin:0}
-.folio-intro h1 small {font:400 clamp(.95rem,1.5vw,1.2rem)/1.25 "Microsoft YaHei",system-ui,sans-serif;color:#5b645e;letter-spacing:.12em}
-.identity-line {display:flex;align-items:center;gap:13px;margin:1.55rem 0 1.1rem}
-.identity-line img {display:block;width:56px;height:auto;border-radius:2px}
-.identity-line p {font-weight:550;margin:0;line-height:1.35}
-.identity-line span {display:block;color:var(--muted);font-size:.91rem;margin-top:.18rem}
-.intro-text {max-width:43ch;font-size:clamp(1rem,1.45vw,1.17rem);line-height:1.54;margin:0 0 1.3rem}
-.folio-intro nav {gap:.5rem 1.2rem}
-.folio-intro nav a,.folio-heading a,.folio-about a {color:var(--link);font-size:.92rem;font-weight:550;text-decoration-color:#94a6a1;text-underline-offset:.24em}
-.convection {margin:0;min-width:0}
-.convection-fields {display:grid;grid-template-columns:1.45fr 1fr;gap:2px;background:#e7e0cf;min-height:265px;aspect-ratio:1.64}
-.field {position:relative;overflow:hidden;isolation:isolate;container-type:size;background:#202622}
-.field::before {content:"";position:absolute;z-index:-2;width:max(100cqw,100cqh);height:max(100cqw,100cqh);left:50%;top:50%;transform:translate(-50%,-50%);background-image:url("../figures/rayleigh-benard-pandey-2018-fig1.jpg");background-size:209% auto;background-repeat:no-repeat}
-.velocity::before {background-position:1.3% 6.9%}
-.temperature::before {background-position:1.3% 85.5%}
-.field::after {content:"";position:absolute;z-index:-1;inset:55% 0 0;background:linear-gradient(transparent,rgba(12,17,15,.68))}
-.field span {position:absolute;bottom:.8rem;left:.9rem;color:#fff;font-size:.72rem;letter-spacing:.045em}
-.convection figcaption {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.25rem .65rem;border:0;margin:0;padding:.55rem 0 0;color:var(--muted);font-size:.73rem;line-height:1.45}
-.convection figcaption strong {font:400 1.28rem/1.2 var(--serif);color:var(--ink)}
-.convection figcaption span,.convection figcaption a {display:inline;font:inherit;margin:0;color:inherit}
-.research-index,.folio-about {display:grid;grid-template-columns:minmax(170px,.72fr) minmax(0,2.25fr);gap:clamp(24px,4vw,72px);align-items:start;padding:clamp(1.6rem,3.2vw,3.4rem) 0;border-top:1px solid #a9ada4}
-.research-index h2,.folio-about h2,.folio-heading h2 {font:400 clamp(2rem,3.8vw,3.5rem)/1.08 var(--serif);letter-spacing:-.018em}
-.research-index>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.1vw,38px)}
-.research-index a {display:block;color:inherit;text-decoration:none}
-.research-index a::before {content:"";display:block;width:28px;height:3px;margin:.25rem 0 .7rem;background:#3d5350}
-.research-index a:nth-child(2)::before{background:#ab592f}.research-index a:nth-child(3)::before{background:#826849}
-.research-index h3 {font:550 clamp(.98rem,1.45vw,1.13rem)/1.35 var(--sans);letter-spacing:-.015em}
-.research-index p {font-size:.92rem;line-height:1.52;margin:.35rem 0 0;color:var(--muted)}
-.research-index a:hover h3,.folio-works h3 a:hover {color:var(--rust);text-decoration:underline}
-.folio-works {padding:clamp(1.6rem,3vw,3rem) 0;border-top:1px solid var(--line)}
-.folio-heading {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.8rem;border-bottom:1px solid var(--line);padding-bottom:1.4rem}
-.folio-works article {display:grid;grid-template-columns:minmax(160px,26%) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,66px);padding:1.4rem 0;border-bottom:1px solid var(--line)}
-.folio-works article:last-child {border:0}
-.folio-works .thumb {height:142px;background:#fff;padding:10px;border:1px solid #e1dfd5}
-.folio-works .thumb img {width:100%;height:100%;max-height:120px;object-fit:contain}
-.folio-journal {margin:0 0 .45rem;letter-spacing:.025em}
-.folio-journal span {white-space:nowrap;color:#60665e}
-.folio-works h3 {font:400 clamp(1.45rem,2.6vw,2.25rem)/1.12 var(--serif);max-width:52ch}
-.folio-works h3 a {color:var(--ink);text-decoration:none}
-.authors {color:var(--muted);font:.91rem/1.5 var(--sans)}
-.folio-about p {margin:0 0 .7rem;max-width:70ch}
-footer {background:#28332f}
-@media(max-width:830px) {
-  .folio-hero {grid-template-columns:1fr 1fr;gap:24px}
-  .folio-intro h1 {font-size:clamp(4.3rem,9vw,6.2rem)}
-  .research-index {display:block}.research-index h2 {margin-bottom:1.25rem}
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.63 var(--sans); }
+.shore-width, header .wrap, footer .wrap {
+  width: min(var(--measure), calc(100% - 2 * var(--gutter))); margin-inline: auto;
 }
-@media(max-width:660px) {
-  .wrap,main.wrap {width:calc(100% - 36px)}
-  header .bar {min-height:56px}
-  header nav {gap:.8rem}
-  .folio-hero {grid-template-columns:1fr;gap:1.65rem;padding:1.8rem 0}
-  .folio-intro h1 {font-size:clamp(4.2rem,15vw,6rem)}
-  .identity-line {margin:1rem 0 .9rem}.identity-line img {width:48px}
-  .intro-text {margin-bottom:.85rem}
-  .convection-fields {aspect-ratio:2.05;min-height:150px}
-  .research-index>div {grid-template-columns:1fr;gap:1rem}
-  .research-index a {padding-left:.85rem;position:relative}.research-index a::before {position:absolute;left:0;top:0;width:2px;height:100%;margin:0}
-  .folio-about {display:block}.folio-about h2 {margin-bottom:1rem}
-  .folio-works article {grid-template-columns:minmax(68px,24%) 1fr;gap:.8rem;padding:1.1rem 0}
-  .folio-works .thumb {height:85px;padding:4px}.folio-works .thumb img {max-height:74px}
-  .folio-works h3 {font-size:1.48rem}.folio-journal {font-size:.71rem}
+main.wrap { width: 100%; max-width: none; margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: normal; }
+h2 { font-size: clamp(2rem, 3.4vw, 3.15rem); line-height: 1.16; }
+h3 { line-height: 1.3; }
+p { margin: 0; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid #d99752; outline-offset: 5px; }
+header {
+  position: absolute; inset: 0 0 auto; z-index: 2; background: transparent; border: 0; color: white;
 }
-@media(prefers-reduced-motion:no-preference){.research-index a::before {transition:width .22s ease}@media(min-width:661px){.research-index a:hover::before{width:48px}}}
+header .bar { min-height: 76px; align-items: center; border-bottom: 1px solid #e3efe54f; }
+header .brand { color: #fffcef; font: 500 1.36rem/1.35 var(--serif); text-decoration: none; }
+header nav { gap: clamp(14px, 2.7vw, 42px); }
+header nav a { color: #f3faf2; font: 500 .95rem/1.4 var(--sans); text-shadow: 0 1px 5px #123438; }
+header nav a[aria-current] { color: white; box-shadow: inset 0 -2px #e8bf90; }
+header nav a:hover, header .brand:hover { color: #f9d3a6; }
+.estuary-hero {
+  color: #f9f8ec; background-color: #0c3033;
+  background-image: linear-gradient(90deg, #092c30f5 0%, #092d30e7 22%, #0b3031b0 42%, transparent 73%),
+    linear-gradient(180deg, #09282c70, transparent 30%), url("tidal-field.jpg");
+  background-position: center, center, 57% 51%; background-size: cover;
+  padding: clamp(120px, 10vw, 157px) 0 clamp(72px, 6.1vw, 95px);
+}
+.discipline {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .38em;
+  color: #b5d9d4; font: 600 .8rem/1.55 var(--sans); letter-spacing: .10em; text-transform: uppercase;
+}
+.discipline::before { content: ""; width: 34px; height: 2px; margin-right: .55em; background: linear-gradient(90deg,#9accc5,#e0ae7f); }
+.estuary-hero h1 { margin: .19em 0 .22em; font-size: clamp(3.8rem, 6.6vw, 6.15rem); line-height: 1.12; }
+.estuary-hero h1 span { display: inline-block; color: #cbe0d7; font: 400 clamp(1.15rem,2vw,1.7rem)/1.5 "PingFang SC","Microsoft YaHei",sans-serif; vertical-align: .2em; }
+.identity-line { display: flex; align-items: center; gap: 16px; margin: 0 0 20px; }
+.identity-line img { flex: none; display: block; width: 59px; height: auto; border-radius: 4px; outline: 1px solid #edf5e980; }
+.identity-line p { margin: 0 0 3px; font: 500 clamp(1rem,1.65vw,1.27rem)/1.45 var(--sans); }
+.identity-line span { color: #c5dcda; font-size: .96rem; }
+.intro-text { max-width: min(46ch, 49%); font: 400 clamp(1.08rem,1.5vw,1.3rem)/1.56 var(--serif); color: #f4f7ec; }
+.profile-links { display: flex; flex-wrap: wrap; gap: .6rem 1.35rem; margin-top: 24px; }
+.profile-links a { color: #f0f6ec; font-size: .92rem; font-weight: 550; text-decoration: underline; text-decoration-color: #86aba5; text-underline-offset: .37em; }
+.profile-links a:hover { color: #ffdab1; }
+.research-reach, .work-reach, .background-reach, footer { position: relative; isolation: isolate; }
+.research-reach {
+  padding: clamp(43px,5.4vw,74px) 0 clamp(43px,5vw,72px);
+  background: linear-gradient(109deg,#dfede5 0%,#eaf0e5 56%,#f4ebd8);
+}
+.research-reach::before, .background-reach::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("tidal-field.jpg") right 62% / cover; opacity: .16;
+  mix-blend-mode: multiply; mask-image: linear-gradient(112deg,transparent 20%,#0003 58%,black);
+}
+.research-reach::after {
+  content: ""; position: absolute; inset: -17px 0 auto; height: 18px; z-index: -1;
+  border-radius: 72% 28% 0 0 / 100% 90% 0 0;
+  background: linear-gradient(109deg,#dfede5 0%,#eaf0e5 56%,#f4ebd8);
+}
+.research-stream { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(24px,4.5vw,72px); margin-top: 26px; }
+.research-stream a { --thread: #367c79; position: relative; padding: 16px 0 0; text-decoration: none; border-top: 1px solid #78969273; }
+.research-stream a:nth-child(3n+2) { --thread: #64877a; }
+.research-stream a:nth-child(3n) { --thread: #aa6f44; }
+.research-stream a::before { content: ""; position: absolute; left: 0; top: -2px; width: 42px; height: 3px; border-radius: 3px; background: var(--thread); transition: width .25s ease; }
+.research-stream a:hover::before, .research-stream a:focus-visible::before { width: 76px; }
+.research-stream h3 { margin: 0 0 .45rem; font-size: clamp(1.34rem,2.05vw,1.7rem); }
+.research-stream p { color: #344f4f; max-width: 38ch; font-size: 1rem; }
+.work-reach { background: linear-gradient(140deg,#faf9f0,#f7f6ee 65%,#f1f2e9); padding: clamp(48px,6.5vw,90px) 0; }
+.reach-heading { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; padding-bottom: 25px; }
+.reach-heading a, .background-reach a { color: #295955; font-weight: 600; text-underline-offset: .28em; font-size: .95rem; }
+.home-paper { padding: 24px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(66px, .17fr) minmax(0,1fr); gap: 16px; }
+.home-paper:last-child { border-bottom: 1px solid var(--line); }
+.home-paper time { font: 400 clamp(1.3rem,2vw,1.65rem)/1.45 var(--serif); color: #626a58; font-variant-numeric: lining-nums tabular-nums; }
+.journal-name { color: #865438; font-size: .9rem; font-weight: 600; margin-bottom: .35em; }
+.home-paper h3 { max-width: 53ch; margin: 0; font-size: clamp(1.26rem,2.05vw,1.74rem); }
+.home-paper h3 a { text-decoration: none; }
+.home-paper h3 a:hover { color: var(--link); text-decoration: underline; }
+.home-paper .authors { max-width: 80ch; color: var(--muted); margin: .5rem 0 0; font: 400 .92rem/1.6 var(--sans); }
+.background-reach { background: #dce8dc; padding: clamp(42px,5.5vw,72px) 0; }
+.background-reach::before { transform: scaleX(-1); background-position: center 73%; opacity: .19; }
+.background-reach .shore-width { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.25fr); gap: clamp(22px,5vw,84px); }
+.background-reach p { font-size: 1.04rem; margin-bottom: 1em; max-width: 64ch; }
+footer { background: #12383a; color: #ecf1e6; border: 0; padding: 0; }
+footer .wrap { padding-block: 26px; align-items: center; gap: 16px; }
+footer nav { gap: .6rem 1.25rem; }
+footer a, footer span { color: #e3efdf; }
+footer a:hover { color: #f3c596; }
+@media (max-width: 760px) {
+  .estuary-hero { background-position: center,center,61% 45%; }
+  .intro-text { max-width: min(56%,43ch); }
+  .research-stream { gap: 22px; }
+  .research-stream h3 { font-size: 1.31rem; }
+}
+@media (max-width: 620px) {
+  header .bar { min-height: 87px; flex-flow: column; align-items: flex-start; justify-content: center; gap: 3px; }
+  header .brand { font-size: 1.14rem; }
+  header nav { width: 100%; column-gap: clamp(12px,4vw,22px); }
+  header nav a { font-size: .875rem; padding-block: .22rem; }
+  .estuary-hero {
+    padding: 160px 0 44px;
+    background-image: linear-gradient(0deg,#092c30fa 2%,#092c30ec 33%,#092c30a3 65%,#092c3052),
+      linear-gradient(110deg,#092c30aa,transparent 78%),url("tidal-field.jpg");
+    background-position: center,center,70% top;
+  }
+  .estuary-hero h1 { font-size: clamp(3.2rem,13vw,4.6rem); margin-block: .2em .3em; }
+  .discipline { font-size: .72rem; }
+  .identity-line img { width: 51px; }
+  .intro-text { max-width: 40ch; }
+  .profile-links { gap: .45rem 1.05rem; }
+  .research-stream { grid-template-columns: 1fr; gap: 20px; }
+  .research-stream p { max-width: 48ch; }
+  .research-stream a { padding-top: 11px; }
+  .home-paper { grid-template-columns: 1fr; gap: 3px; padding-block: 19px; }
+  .home-paper time { font-size: 1rem; }
+  .reach-heading { display: grid; }
+  .background-reach .shore-width { grid-template-columns: 1fr; gap: 16px; }
+  footer .wrap { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-stream a::before { transition: none; }
+}

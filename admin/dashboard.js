@@ -25,6 +25,17 @@ function showStats(target, data, connected){
     barPanel.append(bars,ends,node("small","空列表示当天没有收到访问记录。"));
   }else barPanel.append(node("p","这段时间尚无访问记录。采集服务收到第一次访问后，趋势图将在这里显示。"));
   target.append(barPanel);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const when = new Intl.DateTimeFormat("zh-CN", {dateStyle:"short", timeStyle:"medium", hour12:false});
+  if (data.recent?.length) {
+    table(target, "最近访问（最多 100 条）", ["访问时间（"+zone+"）","页面"],
+      data.recent.map(event => [when.format(new Date(event.time)), event.path]));
+  } else {
+    const empty = node("section");
+    empty.className = "panel";
+    empty.append(node("h2","最近访问"), node("p","此范围内暂无逐次记录。升级前的数据可在每日汇总中查看。"));
+    target.append(empty);
+  }
   if(data.pages.length){
     const section=node("section");section.className="panel";section.append(node("h2","热门页面"));
     for(const row of data.pages){const line=node("div");line.className="rank";const meter=node("meter");meter.min=0;meter.max=data.pages[0].views;meter.value=row.views;meter.setAttribute("aria-label",row.path+" 浏览量");line.append(node("span",row.path),meter,node("strong",row.views));section.append(line);}

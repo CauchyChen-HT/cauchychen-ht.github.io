@@ -81,19 +81,18 @@ function thumbnail(p) {
 }
 const homeFigures = ["composite-wick", "pub-1", "pub-10"].map(id => articles.find(p => p.id === id)).filter(Boolean);
 const featured = [...new Set([...homeFigures, ...selected])].slice(0, 3);
-const convectionSource = "https://www.nature.com/articles/s41467-018-04478-0/figures/1";
+const homeCssVersion = createHash("sha256").update(readFileSync("theme/home.css")).digest("hex").slice(0, 12);
 page("index.html", "Home", "Academic homepage",
-  '<section class="folio-hero"><div class="folio-intro"><p class="discipline">Heat transfer <span>&amp;</span> fluid mechanics</p>'+
-  '<h1>'+html(profile.name)+' <small lang="zh">陈科</small></h1>'+
+  '<section class="estuary-hero" aria-labelledby="home-name"><div class="shore-width">'+
+  '<p class="discipline">Heat transfer <span>&amp;</span> fluid mechanics</p>'+
+  '<h1 id="home-name">'+html(profile.name)+' <span lang="zh-Hans">陈科</span></h1>'+
   '<div class="identity-line"><img src="assets/portrait.png" alt="Portrait of '+html(profile.name)+'" width="271" height="355"><div><p>'+html(profile.role)+'</p><span>'+html(profile.affiliation)+' · '+html(profile.location)+'</span></div></div>'+
-  '<p class="intro-text">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
-  '<figure class="convection"><div class="convection-fields" role="img" aria-label="Instantaneous velocity field lines and midplane temperature in simulated Rayleigh–Bénard convection"><div class="field velocity"><span>Velocity field</span></div><div class="field temperature"><span>Temperature field</span></div></div>'+
-  '<figcaption><strong>Rayleigh–Bénard convection</strong><span>'+link(convectionSource,"Pandey et al. · Fig. 1a,c")+' · cropped · '+link("https://creativecommons.org/licenses/by/4.0/","CC BY 4.0")+'</span></figcaption></figure></section>'+
-  '<section class="research-index"><h2>Research interests</h2><div>'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></section>'+
-  '<section class="folio-works"><div class="folio-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div>'+
-  featured.map(p=>'<article>'+thumbnail(p)+'<div><p class="folio-journal">'+html(p.journal)+' <span> / '+html(p.year)+'</span></p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+'</section>'+
-  '<section class="folio-about"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section>',
-  '<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/home.css?v='+createHash("sha256").update(readFileSync("theme/home.css")).digest("hex").slice(0,10)+'">');
+  '<p class="intro-text">'+html(profile.intro)+'</p><nav class="profile-links" aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div></section>'+
+  '<section class="research-reach"><div class="shore-width"><h2>Research interests</h2><div class="research-stream">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></div></section>'+
+  '<section class="work-reach"><div class="shore-width"><div class="reach-heading"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div>'+
+  featured.map(p=>'<article class="home-paper"><time>'+html(p.year)+'</time><div><p class="journal-name">'+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3><p class="authors">'+authorLine(p)+'</p></div></article>').join("")+'</div></section>'+
+  '<section class="background-reach"><div class="shore-width"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></div></section>',
+  '<link rel="stylesheet" href="assets/home.css?v='+homeCssVersion+'">');
 
 page("research.html", "Research", "Research", '<div class="interior"><h1>Research</h1><nav class="contents" aria-label="Research topics">' + topics.map(t => link("#" + t.id,t.name)).join("") + '</nav>' +
   topics.map(t => {
