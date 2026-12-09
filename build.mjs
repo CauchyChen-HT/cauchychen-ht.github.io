@@ -31,6 +31,7 @@ const authorLine = p => authorNames(p).map(a => a === profile.name ? "<strong>" 
 const citation = p => [p.journal, p.volume, p.pages, p.issueYear && p.issueYear !== p.year ? p.issueYear + " issue (Google Scholar: " + p.year + ")" : p.year].filter(Boolean).map(html).join(" · ");
 const link = (href, label) => '<a href="' + html(href) + '">' + html(label) + '</a>';
 const out = "public";
+const baseStyleVersion = createHash("sha256").update(readFileSync("theme/site.css")).digest("hex").slice(0,12);
 const themeVersion = createHash("sha256").update(readFileSync("theme/academic.css")).digest("hex").slice(0, 12);
 mkdirSync(join(out, "papers"), {recursive:true});
 for (const name of readdirSync(join(out, "papers"))) {
@@ -57,7 +58,7 @@ function page(file, section, title, content, metadata = "") {
   const counter = collector ? '<script defer src="' + root + 'assets/visits.js" data-endpoint="' + html(collector) + '"></script>' : "";
   const markup = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta name="description" content="' + html(section === "Home" ? profile.intro : title) + '"><title>' + html(title) + ' | ' + html(profile.name) + '</title>' +
-    '<link rel="stylesheet" href="' + root + 'assets/site.css"><link rel="stylesheet" href="' + root + 'assets/academic.css?v=' + themeVersion + '"><script defer src="' + root + 'assets/site.js"></script>' + metadata + analytics + counter + '</head><body>' +
+    '<link rel="stylesheet" href="' + root + 'assets/site.css?v=' + baseStyleVersion + '"><link rel="stylesheet" href="' + root + 'assets/academic.css?v=' + themeVersion + '"><script defer src="' + root + 'assets/site.js"></script>' + metadata + analytics + counter + '</head><body>' +
     '<a class="skip" href="#main">Skip to content</a><header><div class="wrap bar"><a class="brand" href="' + root + 'index.html">' + html(profile.name) + '</a><nav aria-label="Main navigation">' + menu + '</nav></div></header>' +
     '<main class="wrap" id="main">' + content + '</main><footer><div class="wrap"><span>' + html(profile.name) + ' · ' + html(profile.affiliation) + '</span><nav aria-label="Contact and profiles">' + footer.join("") + '</nav></div></footer></body></html>';
   writeFileSync(join(out, file), markup);
