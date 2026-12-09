@@ -144,13 +144,9 @@ const editorBase = space ? "https://"+space+"-4181.app.github.dev/" : "";
 const wakeEditor = space ? "https://"+space+".github.dev/" : createEditor;
 const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管理台使用指南</h2>'+
   '<nav aria-label="指南目录">'+link("#first-login","首次登录")+link("#edit","编辑主页")+link("#stats","查看访问数据")+link("#papers-guide","同步论文")+'</nav>'+
-  '<section id="first-login"><h3>首次进入管理台</h3><ol>'+
-  '<li>在本页点击「启用新版管理台」，使用 <strong>CauchyChen-HT</strong> 登录 GitHub。在创建页面保留默认设置，点击 <strong>Create codespace</strong>（创建工作区）。只需创建一次。</li>'+
-  '<li>在代码编辑器底部点 <strong>端口</strong>。如果显示「没有转发的端口」，点蓝色 <strong>转发端口</strong>，输入 <strong>4181</strong> 并按回车。把鼠标放到 4181 那一行，点地球图标 <strong>在浏览器中打开</strong>。管理端口保持专用（Private）。</li>'+
-  '<li>在「登录个人管理台」页面输入之前设置的管理员密码，保留「设为我的常用管理台」勾选，点击「登录管理台」。看到「工作台」和各个任务按钮即为成功。</li>'+
-  '<li>下次从同一管理入口点击「登录管理台」。遇到休眠时，展开「管理台打不开？」并点击「唤醒我的管理台」，启动后回到本页登录。</li></ol></section>'+
-  '<section id="port-401"><h3>打开 4181 显示 HTTP 401</h3><p>在同一个浏览器窗口打开 '+link("https://github.com/codespaces","我的 Codespaces")+'，确认右上角登录的是 CauchyChen-HT。从列表打开对应工作区，再点「端口」中 4181 旁的地球图标，让 GitHub 完成私有端口认证。请保持 4181 为专用。</p><p>如果仍然出现 401，点工作区底部「终端」，运行以下只读检查。输出 200 表示工作区内的网页可访问，下一步排查浏览器登录或转发路径；输出 000 且提示无法连接时，继续下方的启动步骤。</p><pre><code>curl -sS -o /dev/null -w &apos;%{http_code}\\n&apos; http://127.0.0.1:4181/</code></pre></section>'+
-  '<section id="no-port"><h3>添加了 4181，仍然打不开？</h3><p>如果看到 502 或连接失败，点编辑器底部「终端」，在当前仓库执行下面这行，然后等到出现「管理台已就绪」。</p><pre><code>git pull --ff-only &amp;&amp; bash .devcontainer/start-admin.sh</code></pre><p>点击终端输出的管理台登录地址，或回到「端口」点 4181 旁的地球图标。如果终端报错，保留这条错误消息以便排查。</p></section>'+
+  (space ? '<section id="first-login"><h3>登录私有管理台</h3><p>点击本页顶部的「登录管理台」，输入管理员密码。进入工作台后，可直接选择「编辑个人主页」或「查看访问数据」。</p><p>换设备时，请先在同一浏览器登录 GitHub 账号 CauchyChen-HT。</p></section>'+
+    '<section id="port-401"><h3>换设备或遇到 HTTP 401</h3><p>'+link(wakeEditor,"打开我的 GitHub 工作区")+'。等待连接完成后，点底部「端口」，在「主页管理」4181 这一行点地球图标「在浏览器中打开」。GitHub 将在新标签页打开私有登录窗。工作区休眠时也可通过这个链接唤醒。</p></section>' :
+    '<section id="first-login"><h3>首次配置</h3><p>使用仓库所有者账号创建工作区，待服务启动后从「端口」打开 4181。登录时勾选「设为我的常用管理台」，即可绑定此入口。</p></section>')+
   '<section id="edit"><h3>修改个人介绍并发布</h3><ol>'+
   '<li>登录后在「工作台」点 <strong>编辑个人主页</strong>，进入「个人资料」。</li>'+
   '<li>修改「研究简介」可更新首页姓名下方的研究描述。修改「个人介绍」可更新首页底部的 Academic background。单位、邮箱和个人链接也在本页。</li>'+
@@ -169,6 +165,6 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
 page("manage.html", "", "主页管理",
   '<section class="owner-gate" lang="zh-CN"><img src="assets/portrait.png" width="74" height="96" alt=""><p class="gate-name">'+html(profile.name)+' · '+html(profile.affiliation)+'</p>'+
   '<h1>个人主页管理台</h1><p>登录后可以编辑个人资料、同步 Google Scholar 论文和查看访问趋势。</p>'+
-  (space ? '<a class="gate-primary" href="'+editorBase+'">登录管理台 →</a><details><summary>管理台打不开？</summary><p>点击下方按钮唤醒工作区，启动后回到此页登录。</p>'+link(wakeEditor,"唤醒我的管理台")+'</details>'
+  (space ? '<a class="gate-primary" href="'+editorBase+'">登录管理台 →</a><details><summary>管理台打不开？</summary><p>打开已有工作区。如果当前浏览器提示 HTTP 401，从底部「端口」点 4181 同一行的地球图标，即可在新标签页登录。</p>'+link(wakeEditor,"唤醒我的管理台")+'</details>'
     : '<a class="gate-primary" href="'+createEditor+'">启用新版管理台 →</a><p class="gate-hint">首次使用请以 CauchyChen-HT 登录 GitHub，点击 Create codespace。管理台会自动启动，登录时勾选「设为我的常用管理台」，系统会自动连接。之后在任何设备打开本页均可直接登录。</p><details><summary>已在使用之前的管理台？</summary><p><a href="https://cuddly-meme-4jrgrqqqxq7g27695-4181.app.github.dev/">打开原管理台</a> · <a href="https://cuddly-meme-4jrgrqqqxq7g27695.github.dev/">唤醒原工作区</a></p><p>已有访问记录保存在原工作区。</p></details>')+
   '<a class="guide-shortcut" href="#guide">查看图表和编辑操作说明 ↓</a></section>'+ownerGuide, '<link rel="stylesheet" href="assets/owner.css?v=guide2">');
