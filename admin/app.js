@@ -1,8 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
-const labels={name:"名称",role:"职称或身份",affiliation:"单位",location:"所在地",intro:"研究简介",email:"邮箱",background:"个人介绍",scholar:"Google Scholar",github:"GitHub",orcid:"ORCID",id:"ID",topic:"研究方向 ID",title:"标题",authors:"作者（英文逗号分隔）",year:"Scholar 年份",issueYear:"卷期年份",journal:"期刊",volume:"卷",pages:"页码或文章号",doi:"DOI",kind:"成果类型",focus:"方向页标题",overview:"方向页简介",figures:"配图",src:"图片地址",original:"原图链接",caption:"图注",credit:"图源",source:"出版商链接",heading:"栏目",items:"条目",detail:"说明",period:"日期或期间",chinese:"中文名称",application:"申请号",publication:"公开号",filed:"申请日",published:"公开日",inventors:"发明人",applicant:"申请人",status:"状态",url:"记录链接",description:"说明",collectorUrl:"统计接收地址"};
-const templates={papers:{id:"",topic:"transport",title:"",authors:"",year:"",issueYear:"",journal:"",volume:"",pages:"",doi:"",kind:"Journal article",figures:[]},topics:{id:"",name:"",description:"",focus:"",overview:"",figures:[]},figures:{src:"",caption:"",credit:""},items:{title:"",period:"",detail:""},experience:{heading:"",items:[]},patents:{title:"",chinese:"",application:"",publication:"",filed:"",published:"",inventors:"",applicant:"",status:"Published application",url:""}};
+const labels={name:"名称",role:"职称或身份",affiliation:"单位",location:"所在地",intro:"研究简介",email:"邮箱",background:"个人介绍",scholar:"Google Scholar",github:"GitHub",orcid:"ORCID",id:"ID",topic:"研究方向 ID",title:"标题",authors:"作者（英文逗号分隔）",year:"Scholar 年份",issueYear:"卷期年份",journal:"期刊",volume:"卷",pages:"页码或文章号",doi:"DOI",kind:"成果类型",group:"研究类别",focus:"方向页标题",overview:"方向页简介",figures:"配图",src:"图片地址",original:"原图链接",caption:"图注",credit:"图源",source:"出版商链接",heading:"栏目",items:"条目",detail:"说明",period:"日期或期间",chinese:"中文名称",application:"申请号",publication:"公开号",filed:"申请日",published:"公开日",inventors:"发明人",applicant:"申请人",status:"状态",url:"记录链接",description:"说明",collectorUrl:"统计接收地址"};
+const templates={papers:{id:"",topic:"transport",title:"",authors:"",year:"",issueYear:"",journal:"",volume:"",pages:"",doi:"",kind:"Journal article",figures:[]},topics:{id:"",group:"first",name:"",description:"",focus:"",overview:"",figures:[]},figures:{src:"",caption:"",credit:""},items:{title:"",period:"",detail:""},experience:{heading:"",items:[]},patents:{title:"",chinese:"",application:"",publication:"",filed:"",published:"",inventors:"",applicant:"",status:"Published application",url:""}};
 let docs,base,dirty=false,active="工作台";
 const sections=["工作台","访问统计","个人资料","研究方向","论文","经历与获奖","专利","统计设置"];
 function note(text){$("status").textContent=text;}
@@ -25,6 +25,14 @@ function field(container,obj,key){
   const value=obj[key];
   if(Array.isArray(value)){container.append(node("h3",labels[key]||key));list(container,value,key);return;}
   const label=node("label",labels[key]||key);
+  if(key==="group"){
+    const select=node("select");
+    for(const [id,title] of [["first","第一作者研究"],["collaborative","合作研究"]]){
+      const option=node("option",title);option.value=id;select.append(option);
+    }
+    select.value=value;select.onchange=()=>{obj.group=select.value;setDirty();};
+    label.append(select);container.append(label);return;
+  }
   if(key==="topic"){
     const select=node("select");
     for(const t of [...docs.portfolio.topics,{id:"unassigned",name:"待归类"}]){

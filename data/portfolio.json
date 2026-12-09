@@ -14,40 +14,109 @@
   "topics": [
     {
       "id": "transport",
+      "group": "first",
       "name": "Heat & mass transfer",
-      "description": "Boiling and liquid return in porous wicks.",
+      "description": "Capillary wicks for heat pipes and battery immersion cooling.",
       "focus": "Capillary transport in two-phase cooling",
-      "overview": "In a flat heat pipe, vapor carries heat away from the hot end while a porous wick draws liquid back. I study how to arrange copper foam and braided copper tape so that returning liquid can reach the evaporating surface while vapor has room to escape.",
+      "overview": "Capillary wicks guide coolant toward hot surfaces. In a flat heat pipe, the wick must return liquid while leaving a clear path for vapor. In an immersion-cooled battery, it must keep the heated surface wet as bubbles form and depart.",
       "figures": [
         {
           "src": "/assets/composite-wick-fig1.jpg",
-          "caption": "Copper foam and braided tape form the wick. The arrows trace the liquid and vapor paths through the flat heat pipe."
+          "caption": "Flat heat pipe. Copper foam and braided tape guide returning liquid through the wick while vapor flows toward the condenser."
+        },
+        {
+          "src": "/assets/1-s2.0-S0196890424010902-gr1.jpg",
+          "caption": "Two-phase immersion cooling. The two panels compare boiling at a battery surface with and without a capillary wick."
         }
       ]
     },
     {
       "id": "systems",
+      "group": "first",
       "name": "Energy systems",
-      "description": "Refrigerant flow and heat delivery in CO₂ heat pumps.",
-      "focus": "Heat pumps and refrigeration cycles",
-      "overview": "I study how compressor speed, refrigerant charge and expansion control affect the heat a CO₂ heat pump can deliver and the power it draws. A vehicle heating loop is one example: its valves route refrigerant between heat exchangers inside and outside the cabin.",
+      "description": "CO₂ refrigeration and heat pumps with latent heat storage.",
+      "focus": "CO₂ cycles and heat-pump storage",
+      "overview": "In a transcritical CO₂ refrigeration loop, compressor speed and refrigerant charge together affect cooling capacity and power demand. A separate heating system couples an air-source heat pump to latent heat storage so that heat can be supplied after charging.",
       "figures": [
         {
-          "src": "/assets/1-s2.0-S0140700725004694-gr1.jpg",
-          "caption": "Refrigerant circuit of a vehicle CO₂ heat pump, showing the compressor, expansion valves and heat exchangers."
+          "src": "/assets/1-s2.0-S1359431125031217-gr1.jpg",
+          "caption": "Transcritical CO₂ cycle. Follow the refrigerant from the compressor through the gas cooler and internal heat exchanger to the expansion valve."
+        },
+        {
+          "src": "/assets/1-s2.0-S2352152X26001799-gr1_lrg.jpg",
+          "caption": "Heat-pump heating loop. The valves connect the water tank, latent heat store and fan coils during charging and heat delivery."
         }
       ]
     },
     {
       "id": "materials",
+      "group": "first",
       "name": "Thermal materials",
-      "description": "Carbon scaffolds for phase-change heat storage.",
-      "focus": "Porous materials for thermal storage",
-      "overview": "A phase-change material stores heat as it melts and releases it as it solidifies. I study how porous carbon scaffolds can hold the material in place and conduct heat through it. One approach combines carbon derived from pomelo peel with carbon nanotubes to form an aerogel.",
+      "description": "Conductive scaffolds for phase-change heat storage.",
+      "focus": "Conductive structures for latent heat storage",
+      "overview": "How does heat reach the interior of a phase-change material as it melts or solidifies? In the storage tank, steel wool conducts heat between a finned tube and the surrounding lauric acid. A collaborative study explores the same question at the pore scale using a carbon aerogel.",
       "figures": [
         {
           "src": "/assets/1-s2.0-S0961953425010256-gr2.jpg",
-          "caption": "Preparation of pomelo-peel-derived porous carbon and its incorporation into a carbon-nanotube aerogel."
+          "caption": "Porous composite material (collaborative study). Carbon derived from pomelo peel is combined with carbon nanotubes to form the aerogel scaffold."
+        },
+        {
+          "src": "/assets/1-s2.0-S2352152X26001799-gr3_lrg.jpg",
+          "caption": "Composite storage tank. The section shows the serpentine finned tube, steel wool and lauric acid, with thermocouples positioned across the storage volume."
+        }
+      ]
+    },
+    {
+      "id": "multiphase-flow",
+      "group": "collaborative",
+      "name": "Multiphase flow & boiling",
+      "description": "Particles in flow and boiling on porous surfaces.",
+      "focus": "Particles in flow and boiling on porous surfaces",
+      "overview": "Experiments and CFD–DEM simulations examine how solids move through slender tubes and mix the liquid in fluidized-bed heat exchangers. A complementary set of boiling experiments looks at how surface wetting changes pool and liquid-film boiling on copper foam.",
+      "figures": [
+        {
+          "src": "/assets/1-s2.0-S0032591026002263-ga1.jpg",
+          "caption": "Liquid–solid flow. The simulation follows particles from the initial bed through the transition to steady flow in a slender tube."
+        },
+        {
+          "src": "/assets/sf33-copper-foam-fig1.jpg",
+          "caption": "Boiling surfaces. The treatment sequence and micrographs show the copper foam before and after hydrophilic modification."
+        }
+      ]
+    },
+    {
+      "id": "energy-integration",
+      "group": "collaborative",
+      "name": "Energy recovery & thermal management",
+      "description": "Recovering cold energy and managing start-up heat.",
+      "focus": "Recovering cold energy and managing start-up heat",
+      "overview": "At the plant scale, cold released during LNG regasification can be used in liquid-air energy storage. Vehicle studies examine two other ways to manage thermal demand: combining a PTC heater with stored heat for a fuel-cell cold start, and controlling refrigerant expansion in a CO₂ cabin heat pump.",
+      "figures": [
+        {
+          "src": "/assets/1-s2.0-S1359431125035331-ga1.jpg",
+          "caption": "Cryogenic energy recovery. The process links LNG regasification to liquid-air storage and power generation."
+        },
+        {
+          "src": "/assets/1-s2.0-S1359431126006757-ga1.jpg",
+          "caption": "Fuel-cell cold start. The thermal management loop couples electric heating with a phase-change store to warm the stack."
+        }
+      ]
+    },
+    {
+      "id": "combustion",
+      "group": "collaborative",
+      "name": "Combustion & reactive flows",
+      "description": "Ignition, flame stabilization and methane oxidation.",
+      "focus": "Ignition, flame stabilization and methane oxidation",
+      "overview": "These collaborations examine ammonia–hydrogen ignition and flame propagation, catalytic ammonia combustion in small chambers, and the effect of plasma discharge on methane flames. At a larger scale, a regenerative oxidizer uses supplemental heat to sustain oxidation of dilute methane in ventilation air.",
+      "figures": [
+        {
+          "src": "/assets/1-s2.0-S0016236126036975-gr1.jpg",
+          "caption": "Ammonia microcombustion. The test rig combines a controlled gas supply with thermal imaging and exhaust-gas measurements."
+        },
+        {
+          "src": "/assets/methane-oxidizer-fig1.jpg",
+          "caption": "Dilute methane oxidation. Three regenerative beds recover heat, while pulverized coal supplies additional heat to the combustion chamber."
         }
       ]
     }
@@ -75,7 +144,7 @@
     },
     {
       "id": "pub-2",
-      "topic": "transport",
+      "topic": "combustion",
       "title": "Insights into ignition, flame propagation, and emission characteristics of ammonia/hydrogen combustion under intermediate-to-high temperatures and high pressures",
       "authors": "Tao Cai, Ke Chen, Aikun Tang",
       "year": "2025",
@@ -95,7 +164,7 @@
     },
     {
       "id": "pub-3",
-      "topic": "transport",
+      "topic": "multiphase-flow",
       "title": "Experimental investigation of flow and heat transfer characteristics in single-tube liquid-solid fluidized bed heat exchangers",
       "authors": "Jiuxuan Xiang, Ke Chen, Weijia Jiang, Aikun Tang, Yi Jin, Hongliang Ding, Tao Cai",
       "year": "2026",
@@ -115,7 +184,7 @@
     },
     {
       "id": "pub-4",
-      "topic": "transport",
+      "topic": "multiphase-flow",
       "title": "Experimental study on the pool and liquid-film boiling characteristics of SF33 on hydrophilically modified copper foam surface",
       "authors": "Xingyu Chen, Aikun Tang, Jun Pan, Tao Cai, Ke Chen, Leiqi Yang",
       "year": "2026",
@@ -135,7 +204,7 @@
     },
     {
       "id": "pub-5",
-      "topic": "transport",
+      "topic": "multiphase-flow",
       "title": "CFD-DEM simulation of liquid-solid two-phase flow characteristics in slender straight pipes",
       "authors": "Jiuxuan Xiang, Hongliang Ding, Ke Chen, Aikun Tang, Yi Jin, Kehao Li, Yanlong Guo, Tao Cai",
       "year": "2026",
@@ -155,7 +224,7 @@
     },
     {
       "id": "pub-6",
-      "topic": "systems",
+      "topic": "energy-integration",
       "title": "Thermodynamic analysis of a liquid air energy storage system integrated with liquefied natural gas cold energy recovery",
       "authors": "Jiuxuan Xiang, Ke Chen, Aikun Tang, Yi Jin, Tao Cai, Qi Miao, Hongliang Ding",
       "year": "2025",
@@ -196,7 +265,7 @@
     },
     {
       "id": "pub-8",
-      "topic": "systems",
+      "topic": "energy-integration",
       "title": "Design and operational strategy of a fuel cell cold start system coupled with PTC heating and phase change thermal storage",
       "authors": "Qian Zhang, Tao Cai, Yibin Zhou, Aikun Tang, Ke Chen",
       "year": "2026",
@@ -216,7 +285,7 @@
     },
     {
       "id": "pub-9",
-      "topic": "systems",
+      "topic": "combustion",
       "title": "Study on the enhancement of ventilation air methane thermal oxidation performance through pulverized coal heat supplement",
       "authors": "Aikun Tang, Leiqi Yang, Jiaze Yang, Lu Xiao, Xingyu Chen, Ke Chen, Tao Cai, Shanshan Shao",
       "year": "2026",
@@ -256,7 +325,7 @@
     },
     {
       "id": "pub-11",
-      "topic": "systems",
+      "topic": "energy-integration",
       "title": "Heating Performance Analysis and Operation Optimization of CO2 Secondary Throttle Heat Pump System for Electric Vehicles",
       "authors": "Weijia Jiang, Ke Chen, Aikun Tang, Tao Cai, Shuangyuan Xiong, Zhikun Liu",
       "year": "2025",
@@ -318,7 +387,7 @@
     },
     {
       "id": "perovskite-ammonia",
-      "topic": "transport",
+      "topic": "combustion",
       "title": "Experimental study on the enhancement of Ammonia/Air microscale combustion by modified perovskite catalysts",
       "authors": "Qihao Song, Aikun Tang, Han Zhang, Tao Cai, Chenglin Gu, Ke Chen",
       "year": "2027",
@@ -338,7 +407,7 @@
     },
     {
       "id": "plasma-methane",
-      "topic": "transport",
+      "topic": "combustion",
       "title": "Mechanistic study of the regulatory effects of key discharge parameters on plasma-assisted microscale methane combustion",
       "authors": "Chenglin Gu, Chang Liu, Ke Chen, Aikun Tang, Tao Cai, Qihao Song",
       "year": "2026",

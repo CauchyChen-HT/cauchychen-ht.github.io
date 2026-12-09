@@ -6,6 +6,8 @@ import { createHash } from "node:crypto";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const site = JSON.parse(readFileSync("data/portfolio.json", "utf8"));
 const {profile, topics} = site;
+const firstAuthorTopics = topics.filter(t => t.group !== "collaborative");
+const collaborativeTopics = topics.filter(t => t.group === "collaborative");
 const articles = [...site.papers].sort((a, b) => Number(b.year) - Number(a.year));
 const html = text => String(text ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const publicUrl = p => p.source || "https://doi.org/" + p.doi;
@@ -86,7 +88,7 @@ page("index.html", "Home", "Academic homepage",
   '<h1 id="home-name">'+html(profile.name)+' <span lang="zh-Hans">陈科</span></h1>'+
   '<div class="identity-line"><img src="assets/portrait.png" alt="Portrait of '+html(profile.name)+'" width="271" height="355"><div><p>'+html(profile.role)+'</p><span>'+html(profile.affiliation)+' · '+html(profile.location)+'</span></div></div>'+
   '<p class="intro-text">'+html(profile.intro)+'</p><nav class="profile-links" aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID")].join("")+'</nav></div></section>'+
-  '<section class="research-reach"><div class="shore-width"><h2>Research interests</h2><div class="research-stream">'+topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></div></section>'+
+  '<section class="research-reach"><div class="shore-width"><h2>Research interests</h2><div class="research-stream">'+firstAuthorTopics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+'</div></div></section>'+
   '<section class="background-reach"><div class="shore-width"><h2>Academic background</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></div></section>',
   '<link rel="stylesheet" href="assets/home.css?v='+homeCssVersion+'">');
 
@@ -95,12 +97,29 @@ function researchFigure(f) {
   return '<figure><a href="'+src+'"><img src="'+src+'" loading="lazy" alt="'+html(f.caption)+'"></a>'+
     (f.caption ? '<figcaption>'+html(f.caption)+'</figcaption>' : '')+'</figure>';
 }
+const researchGroups = [
+  {id: "first-author", title: "First-author research", directions: firstAuthorTopics},
+  {id: "collaborative", title: "Collaborative research", directions: collaborativeTopics}
+].filter(group => group.directions.length);
+
+function researchDirection(t) {
+  return '<article class="research research-direction" id="'+html(t.id)+'">'+
+    '<div class="direction-intro"><div><p class="direction-field">'+html(t.name)+'</p>'+
+    '<h3>'+html(t.focus || t.name)+'</h3></div><p>'+html(t.overview || t.description)+'</p></div>'+
+    '<div class="direction-gallery">'+(t.figures || []).map(researchFigure).join("")+'</div></article>';
+}
+
+function researchGroup(group) {
+  return '<section class="research-group" id="'+group.id+'"><div class="research-group-head">'+
+    '<h2>'+html(group.title)+'</h2><nav aria-label="'+html(group.title)+' directions">'+
+    group.directions.map(t => link("#"+t.id,t.name)).join("")+'</nav></div>'+
+    group.directions.map(researchDirection).join("")+'</section>';
+}
+
+const researchCssVersion = createHash("sha256").update(readFileSync("theme/research-overview.css")).digest("hex").slice(0,12);
 page("research.html", "Research", "Research", '<div class="interior research-overview"><h1>Research</h1>'+
-  '<nav class="contents" aria-label="Research topics">'+topics.map(t=>link("#"+t.id,t.name)).join("")+'</nav>'+
-  topics.map(t=>'<section class="research research-direction" id="'+html(t.id)+'"><div>'+
-    '<h2>'+html(t.focus || t.name)+'</h2><p>'+html(t.overview || t.description)+'</p></div>'+
-    (t.figures || []).map(researchFigure).join("")+'</section>').join("")+'</div>',
-  '<link rel="stylesheet" href="assets/research-overview.css">');
+  '<nav class="contents" aria-label="Research sections">'+researchGroups.map(g => link("#"+g.id,g.title)).join("")+'</nav>'+
+  researchGroups.map(researchGroup).join("")+'</div>', '<link rel="stylesheet" href="assets/research-overview.css?v='+researchCssVersion+'">');
 
 const years = [...new Set(articles.map(p => p.year))];
 const experience = JSON.parse(readFileSync("data/experience.json", "utf8"));
