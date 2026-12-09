@@ -1,5 +1,6 @@
 import http from "node:http";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import { readFile, writeFile, mkdtemp, cp, rm, mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir, tmpdir } from "node:os";
@@ -13,6 +14,26 @@ const publicOrigin = "https://cauchychen-ht.github.io";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const port = Number(process.env.ADMIN_PORT || 4181);
 const origin = "http://127.0.0.1:" + port;
+const inCloud = process.env.CODESPACES === "true";
+const cloudHost = inCloud ? process.env.CODESPACE_NAME + "-" + port + "." + process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN : "";
+const publicAdminOrigin = inCloud ? "https://" + cloudHost : origin;
+const cookieOptions = "; Path=/; HttpOnly; SameSite=Strict" + (inCloud ? "; Secure" : "");
+const verifier = process.env.HOMEPAGE_ADMIN_VERIFIER || "";
+delete process.env.HOMEPAGE_ADMIN_VERIFIER;
+const derive = promisify(scrypt);
+let attempts = 0;
+let windowEnd = 0;
+async function verifyPassword(password) {
+  if (!/^[a-f0-9]{32}:[a-f0-9]{64}$/.test(verifier)) throw fail(503,"请在已配置密码的 GitHub 云端管理台登录");
+  if (Date.now() >= windowEnd) {attempts=0;windowEnd=Date.now()+5*60000;}
+  if (attempts >= 8) throw fail(429,"尝试次数过多，请在五分钟后再试");
+  attempts++;
+  if (typeof password!=="string" || password.length===0 || password.length>256) throw fail(401,"管理员密码不正确");
+  const [salt,digest]=verifier.split(":");
+  const actual=await derive(password,Buffer.from(salt,"hex"),32);
+  if (!timingSafeEqual(actual,Buffer.from(digest,"hex"))) throw fail(401,"管理员密码不正确");
+  attempts=0;
+}
 const dataFiles = ["portfolio", "experience", "patents"];
 const sessionStore = new Map();
 const statsDir = process.env.STATS_DIR || join(homedir(), ".ke-chen-homepage");
@@ -117,7 +138,8 @@ const admin=http.createServer(async(req,res)=>{
   res.setHeader("X-Content-Type-Options","nosniff");
   res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   try {
-    if(req.headers.host!=="127.0.0.1:"+port) throw fail(403,"请通过本机管理地址访问");
+    const allowedHosts = inCloud ? [cloudHost, "localhost:"+port, "127.0.0.1:"+port] : ["127.0.0.1:"+port];
+    if(!allowedHosts.includes(req.headers.host)) throw fail(403,"管理台地址无效");
     const path=req.url;
     if(req.method==="GET" && ["/","/app.js","/style.css"].includes(path)){
       const filename={"/":"index.html","/app.js":"app.js","/style.css":"style.css"}[path];
@@ -125,23 +147,25 @@ const admin=http.createServer(async(req,res)=>{
       res.setHeader("Content-Type",type+"; charset=utf-8");
       return res.end(await readFile(join(root,"admin",filename)));
     }
-    if(req.method==="POST" && (req.headers.origin!==origin || req.headers["content-type"]!=="application/json")) throw fail(403,"请求来源无效");
+    if(req.method==="POST" && (req.headers.origin!==publicAdminOrigin || req.headers["content-type"]!=="application/json")) throw fail(403,"请求来源无效");
     const key=(req.headers.cookie||"").match(/(?:^|; )kc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     if(path==="/api/login" && req.method==="POST") {
-      const {token}=JSON.parse(await body(req,2048));
-      if(typeof token!=="string" || !token.length) throw fail(400,"请输入 GitHub 令牌");
+      const {password}=JSON.parse(await body(req,2048));
+      await verifyPassword(password);
+      const token=process.env.GITHUB_TOKEN;
+      if(!token) throw fail(503,"请从 GitHub 云端入口打开管理台");
       const user=await github(token,"/user");
       if(user.id!==ownerId || !(await github(token,rest)).permissions?.push) throw fail(403,"仅仓库所有者可以登录");
       const id=randomBytes(32).toString("hex");
       sessionStore.set(id,{token,until:Date.now()+4*3600000});
-      res.setHeader("Set-Cookie","kc_session="+id+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=14400");
+      res.setHeader("Set-Cookie","kc_session="+id+cookieOptions+"; Max-Age=14400");
       return send(res,200,{login:user.login});
     }
     const s=sessionStore.get(key);
     if(!s || s.until<=Date.now()) throw fail(401,"请登录");
     if(path==="/api/logout" && req.method==="POST") {
       sessionStore.delete(key);
-      res.setHeader("Set-Cookie","kc_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");
+      res.setHeader("Set-Cookie","kc_session="+cookieOptions+"; Max-Age=0");
       return send(res,200,{ok:true});
     }
     if(path==="/api/site" && req.method==="GET"){

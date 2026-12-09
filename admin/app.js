@@ -64,7 +64,7 @@ async function openDesk(){
   await render();
 }
 sections.forEach(s=>document.querySelector("nav").append(button(s,async()=>{active=s;try{await render();}catch(e){note(e.message);}})));
-$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{token:$("token").value});$("token").value="";await openDesk();note("");}catch(err){note(err.message);}};
+$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");}catch(err){note(err.message);}};
 $("publish").onclick=async()=>{if(!dirty)return;$("publish").disabled=true;$("desk").inert=true;note("正在生成页面并提交到 GitHub…");try{const r=await api("publish",{base,documents:docs});base=r.sha;dirty=false;note(r.unchanged?"没有内容变动":"已提交 "+base.slice(0,8)+"。GitHub Pages 正在部署。");}catch(e){note(e.message);}finally{$("desk").inert=false;$("publish").disabled=!dirty;}};
 $("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});

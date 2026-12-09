@@ -52,6 +52,7 @@ function page(file, section, title, content, metadata = "") {
   const menu = nav.map(([name, path]) => '<a href="' + root + path + '"' + (section === name ? ' aria-current="page"' : '') + '>' + name + '</a>').join("");
   const analytics = analyticsUrl ? '<script defer src="' + root + 'assets/analytics.js" data-base="' + html(analyticsUrl) + '" data-id="' + html(analyticsId) + '"></script>' : "";
   const footer = [link("mailto:" + profile.email, "Email"), link(scholar, "Google Scholar"), link(orcid, "ORCID"), link(github, "GitHub")];
+  footer.push(link(root + "manage.html", "Manage site"));
   if (analyticsUrl || collector) footer.push(link(root + "privacy.html", "Visit statistics"));
   const counter = collector ? '<script defer src="' + root + 'assets/visits.js" data-endpoint="' + html(collector) + '"></script>' : "";
   const markup = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
@@ -131,3 +132,4 @@ if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"
 console.log("Built homepage, research, publications and " + articles.length + " article pages.");
 if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site counts page views by day and page for 30 days. The counter sends the page path to ' + html(new URL(collector).host) + '. It stores no IP addresses, visitor identifiers or cookies and respects Do Not Track. Figures may load from the publisher.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
 
+page("manage.html", "", "Manage site", '<section class="detail" lang="zh-CN"><h1>个人主页管理</h1><p>使用 CauchyChen-HT 登录 GitHub，再输入管理员密码即可编辑主页、发布修改和查看统计。</p><p><a href="https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io?quickstart=1">打开或唤醒云端管理台 →</a></p><p>如果工作区打开后没有自动显示登录页，在 Ports（端口）中打开 4181。</p></section>');
