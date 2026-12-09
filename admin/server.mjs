@@ -138,6 +138,8 @@ async function publish(s,input) {
   } finally { await rm(temp,{recursive:true,force:true}); }
 }
 
+// A same-origin page can read this value even when the forwarding proxy rewrites Origin.
+const formToken = randomBytes(32).toString("hex");
 const admin=http.createServer(async(req,res)=>{
   res.setHeader("Cache-Control","no-store");
   res.setHeader("X-Content-Type-Options","nosniff");
@@ -146,13 +148,14 @@ const admin=http.createServer(async(req,res)=>{
     const allowedHosts = inCloud ? [cloudHost, "localhost:"+port, "127.0.0.1:"+port] : ["127.0.0.1:"+port];
     if(!allowedHosts.includes(req.headers.host)) throw fail(403,"管理台地址无效");
     const path=req.url;
+    if(req.method==="GET" && path==="/api/form-token") return send(res,200,{token:formToken});
     if(req.method==="GET" && ["/","/app.js","/dashboard.js","/style.css"].includes(path)){
       const filename={"/":"index.html","/dashboard.js":"dashboard.js","/app.js":"app.js","/style.css":"style.css"}[path];
       const type={"/":"text/html","/dashboard.js":"text/javascript","/app.js":"text/javascript","/style.css":"text/css"}[path];
       res.setHeader("Content-Type",type+"; charset=utf-8");
       return res.end(await readFile(join(root,"admin",filename)));
     }
-    if(req.method==="POST" && (req.headers.origin!==publicAdminOrigin || req.headers["content-type"]!=="application/json")) throw fail(403,"请求来源无效");
+    if(req.method==="POST" && ((req.headers.origin!==publicAdminOrigin && req.headers["x-form-token"]!==formToken) || req.headers["content-type"]!=="application/json")) throw fail(403,"请求来源无效");
     const key=(req.headers.cookie||"").match(/(?:^|; )kc_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     if(path==="/api/login" && req.method==="POST") {
       const {password}=JSON.parse(await body(req,2048));
