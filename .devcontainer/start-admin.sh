@@ -15,6 +15,10 @@ fi
 export STATS_DIR="$(git rev-parse --absolute-git-dir)/ke-chen-admin"
 mkdir -p "$STATS_DIR"
 chmod 700 "$STATS_DIR"
+if [ -z "${HOMEPAGE_ADMIN_VERIFIER:-}" ] && [ -r "$STATS_DIR/password-verifier" ]; then
+  HOMEPAGE_ADMIN_VERIFIER=$(cat "$STATS_DIR/password-verifier")
+  export HOMEPAGE_ADMIN_VERIFIER
+fi
 ready() {
   curl --silent --fail --max-time 2 http://127.0.0.1:4181/ | grep -Fq 'id="signin"'
 }
