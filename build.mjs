@@ -84,11 +84,16 @@ page("index.html", "Home", "Academic homepage",
   '<div class="identity"><h1>'+html(profile.name)+'</h1><span lang="zh">陈科</span></div>'+
   '<p class="hero-role">'+html(profile.role)+'</p><p class="hero-intro">'+html(profile.intro)+'</p><nav aria-label="Academic profiles">'+[link("mailto:"+profile.email,"Email"),link(scholar,"Google Scholar"),link(orcid,"ORCID"),link(github,"GitHub")].join("")+'</nav></div>'+
   '<img class="cv-photo" src="assets/portrait.png" width="271" height="355" alt="Portrait of '+html(profile.name)+'"></section>'+
+  '<section class="thermal-demo" aria-labelledby="thermal-title" hidden><div class="thermal-copy"><h2 id="thermal-title">Heat in a moving fluid</h2><p id="thermal-description">Flow carries the heat pulse downstream as it spreads and cools.</p>'+
+  '<div class="thermal-modes" role="group" aria-label="Flow condition"><button type="button" data-flow="off" aria-pressed="false">Still fluid</button><button type="button" data-flow="on" aria-pressed="true">With flow</button></div></div>'+
+  '<div class="thermal-graphic"><canvas aria-label="Temperature field of a spreading heat pulse" role="img" aria-describedby="thermal-description"></canvas>'+
+  '<div class="thermal-toolbar"><span class="thermal-scale">Cooler <i aria-hidden="true"></i> Warmer</span><button type="button" id="thermal-motion">Pause</button></div></div></section>'+
   '<div class="front-content"><section><div class="section-head"><h2>Selected publications</h2>'+link("publications.html","All "+articles.length+" publications →")+'</div><div class="selected-grid">'+
   selected.map(p=>'<article>'+thumbnail(p)+'<div class="pub-copy"><p class="pub-meta">'+html(p.year)+' · '+html(p.journal)+'</p><h3>'+link(work(p),p.title)+'</h3></div></article>').join("")+
   '</div></section><section><div class="section-head"><h2>Research interests</h2>'+link("research.html","Explore research →")+'</div><div class="interest-cards">'+
   topics.map(t=>'<a href="research.html#'+html(t.id)+'"><h3>'+html(t.name)+'</h3><p>'+html(t.description)+'</p></a>').join("")+
-  '</div></section><section class="front-about"><h2>About</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section></div>');
+  '</div></section><section class="front-about"><h2>About</h2><div><p>'+html(profile.background)+'</p>'+link("experience.html#education","Education and experience →")+'</div></section></div>',
+  '<link rel="stylesheet" href="assets/thermal.css"><script defer src="assets/thermal.js"></script>');
 
 page("research.html", "Research", "Research", '<div class="interior"><h1>Research</h1><nav class="contents" aria-label="Research topics">' + topics.map(t => link("#" + t.id,t.name)).join("") + '</nav>' +
   topics.map(t => {
