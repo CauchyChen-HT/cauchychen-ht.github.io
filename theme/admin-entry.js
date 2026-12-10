@@ -4,16 +4,22 @@
   const wake = document.getElementById("admin-wake");
   const status = document.getElementById("admin-status");
   if (!enter || !wake || !status) return;
-
-  // The private port is always the primary navigation. A cross-origin
-  // failure (including a blocked GitHub cookie) cannot prove suspension.
+  const directUrl = enter.href, wakeUrl = wake.href;
   let checking = false, pending = false, waitingUntil = 0, timer;
 
   function schedule(delay) {
     clearTimeout(timer);
     timer = setTimeout(check, delay);
   }
-
+  function configure(state) {
+    const recovery = state === "unavailable" || state === "notfound";
+    enter.href = recovery ? wakeUrl : directUrl;
+    enter.target = state === "ready" ? "_self" : "_blank";
+    enter.textContent = recovery ? "恢复管理台连接 ↗" : "进入私有管理台 →";
+    wake.href = recovery ? directUrl : wakeUrl;
+    wake.target = "_blank";
+    wake.textContent = recovery ? "工作区已启动？直接登录管理台 ↗" : "遇到 404 或工作区休眠？恢复连接 ↗";
+  }
   async function check() {
     if (checking) { pending = true; return; }
     checking = true;
@@ -27,56 +33,65 @@
       });
       if (response.ok) {
         const result = await response.json();
-        if (result?.service === "ke-chen-admin" && result.ready === true) {
-          state = "ready";
-        }
-      } else if (response.status === 503 || response.status === 502) {
+        if (result?.service === "ke-chen-admin" && result.ready === true) state = "ready";
+      } else if (response.status === 404) {
+        state = "notfound";
+      } else if (response.status === 502 || response.status === 503) {
         state = "unavailable";
+      } else if (response.status === 401 || response.status === 403) {
+        state = "auth";
       }
     } catch {
-      // A network, CORS, authentication or timeout error is inconclusive.
+      // Browser cross-site cookie, CORS and network failures are inconclusive.
     } finally {
       clearTimeout(timeout);
       checking = false;
     }
-
     const repeat = pending;
     pending = false;
+    configure(state);
     if (state === "ready") {
       status.textContent = "管理服务已就绪，直接进入即可，无需唤醒。";
       if (waitingUntil > Date.now()) {
         waitingUntil = 0;
         clearTimeout(timer);
-        location.assign(enter.href);
+        location.assign(directUrl);
         return;
       }
       waitingUntil = 0;
     } else if (waitingUntil > Date.now()) {
-      status.textContent = "正在等待工作区启动。若 GitHub 显示 Restart codespace，请点一次。连接完成后也可直接进入管理台。";
+      status.textContent = "请在新标签页连接原工作区；若显示 Restart codespace，请点一次。连接完成后，若未自动跳转，可在工作区的 Ports（端口）中打开 4181。";
       schedule(2500);
       return;
     } else {
       const expired = waitingUntil !== 0;
       waitingUntil = 0;
       status.textContent = expired
-        ? "未能自动确认启动结果。若工作区已连接，请直接进入管理台。"
-        : state === "unavailable"
-          ? "管理服务暂不可用。若工作区已休眠，请使用下方的启动入口。"
-          : "可直接进入管理台；若提示 GitHub 登录，请先完成认证。仅在工作区已休眠或未启动时使用下方启动入口。";
+        ? "未能自动确认端口就绪。请在 GitHub 工作区的 Ports（端口）中打开 4181；若端口缺失，可手动转发 4181。"
+        : state === "notfound"
+          ? "管理端口返回 404。可能是工作区休眠、端口未转发或 GitHub 认证失效。请通过恢复入口检查原工作区。"
+          : state === "unavailable"
+            ? "管理服务暂不可用，请通过恢复入口连接原工作区。"
+            : state === "auth"
+              ? "请先确认已使用工作区所有者账号登录 GitHub。401/403 不表示工作区休眠。"
+              : "浏览器无法确认私有端口状态。直接登录将在新标签打开；若出现 404，请返回本页点「恢复连接」。";
     }
     if (repeat) schedule(0);
   }
 
-  enter.addEventListener("click", () => {
-    // Do not let an old wake attempt cause another navigation.
-    waitingUntil = 0;
-    clearTimeout(timer);
-  });
-  wake.addEventListener("click", () => {
-    waitingUntil = Date.now() + 120000;
-    status.textContent = "正在等待工作区启动…";
-    schedule(1000);
-  });
+  function onLink(event) {
+    const href = event.currentTarget.href;
+    if (href === wakeUrl) {
+      waitingUntil = Date.now() + 120000;
+      status.textContent = "正在等待原工作区连接…";
+      schedule(1000);
+    } else {
+      waitingUntil = 0;
+      clearTimeout(timer);
+    }
+  }
+  enter.addEventListener("click", onLink);
+  wake.addEventListener("click", onLink);
   window.addEventListener("pageshow", () => schedule(0));
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) schedule(0);
