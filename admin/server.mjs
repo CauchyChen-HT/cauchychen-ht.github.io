@@ -253,7 +253,11 @@ const admin=http.createServer(async(req,res)=>{
 });
 const collector=http.createServer(async(req,res)=>{
   try {
-    if(req.url==="/health" && req.method==="GET")return send(res,200,{collector:"ke-chen-pageviews-v1"});
+    if(req.url==="/health" && req.method==="GET"){
+      res.setHeader("Access-Control-Allow-Origin", publicOrigin);
+      res.setHeader("Cache-Control", "no-store");
+      return send(res,200,{collector:"ke-chen-pageviews-v1",adminReady:admin.listening});
+    }
     if(req.url!=="/visit" || req.method!=="POST" || req.headers.origin!==publicOrigin) return send(res,403,{});
     if(req.headers.dnt==="1" || req.headers["sec-gpc"]==="1") {res.writeHead(204);return res.end();}
     const path=await body(req,256);

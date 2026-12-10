@@ -3,10 +3,11 @@
   "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
   "forwardPorts": [4181, 4182],
   "portsAttributes": {
-    "4181": {"label": "主页管理", "onAutoForward": "openBrowserOnce"},
+    "4181": {"label": "主页管理", "onAutoForward": "silent"},
     "4182": {"label": "访问统计接收端", "onAutoForward": "silent"}
   },
   "otherPortsAttributes": {"onAutoForward": "ignore"},
+  "postAttachCommand": "bash .devcontainer/start-admin.sh",
   "postStartCommand": "bash .devcontainer/start-admin.sh",
   "remoteUser": "node"
 }

@@ -9,13 +9,16 @@ if [ "$owner" != "cauchychen-ht" ]; then
   echo "请使用 CauchyChen-HT 的 GitHub Codespace 启动管理台。" >&2
   exit 1
 fi
-if [ "$(git branch --show-current)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
-  git pull --ff-only origin main || echo "Continuing with existing checkout."
-fi
 export STATS_DIR="$(git rev-parse --absolute-git-dir)/ke-chen-admin"
 mkdir -p "$STATS_DIR"
 chmod 700 "$STATS_DIR"
-nohup bash .devcontainer/update-geo.sh "$STATS_DIR/geo" >"$STATS_DIR/geo-update.log" 2>&1 </dev/null &
+# Startup and editor attachment can overlap during a Codespaces resume.
+exec 9>"$STATS_DIR/start.lock"
+flock -w 60 9 || exit 1
+if [ "$(git branch --show-current)" = main ] && [ -z "$(git status --porcelain --untracked-files=no)" ]; then
+  git pull --ff-only origin main || echo "Continuing with existing checkout."
+fi
+setsid -f bash .devcontainer/update-geo.sh "$STATS_DIR/geo" 9>&- >"$STATS_DIR/geo-update.log" 2>&1 </dev/null
 if [ -z "${HOMEPAGE_ADMIN_VERIFIER:-}" ] && [ -r "$STATS_DIR/password-verifier" ]; then
   HOMEPAGE_ADMIN_VERIFIER=$(cat "$STATS_DIR/password-verifier")
   export HOMEPAGE_ADMIN_VERIFIER
@@ -28,12 +31,12 @@ if ! ready; then
     echo "当前 Node.js 无法加载 SQLite。请在此 Codespace 中使用仓库配置的 Node.js 24 后重试。" >&2
     exit 1
   fi
-  nohup node admin/server.mjs >"$STATS_DIR/server.log" 2>&1 </dev/null &
-  service_pid=$!
+  # A separate session outlives the lifecycle command's process group.
+  setsid -f flock --nonblock --no-fork "$STATS_DIR/service.lock" bash .devcontainer/run-admin.sh 9>&- >>"$STATS_DIR/server.log" 2>&1 </dev/null
   attempt=0
   until ready; do
     attempt=$((attempt + 1))
-    if ! kill -0 "$service_pid" 2>/dev/null || [ "$attempt" -ge 15 ]; then
+    if [ "$attempt" -ge 20 ]; then
       echo "管理台未能在 4181 启动，诊断日志位于 $STATS_DIR/server.log" >&2
       exit 1
     fi
