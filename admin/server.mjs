@@ -160,6 +160,14 @@ const admin=http.createServer(async(req,res)=>{
     const allowedHosts = inCloud ? [cloudHost, "localhost:"+port, "127.0.0.1:"+port] : ["127.0.0.1:"+port];
     if(!allowedHosts.includes(req.headers.host)) throw fail(403,"管理台地址无效");
     const path=req.url;
+    if (req.method==="GET" && path==="/api/ready") {
+      if (req.headers.origin === publicOrigin) {
+        res.setHeader("Access-Control-Allow-Origin", publicOrigin);
+        res.setHeader("Access-Control-Allow-Credentials","true");
+        res.setHeader("Vary","Origin");
+      }
+      return send(res,200,{service:"ke-chen-admin",ready:true});
+    }
     if(req.method==="GET" && path==="/api/form-token") return send(res,200,{token:formToken});
     if(req.method==="GET" && ["/","/app.js","/dashboard.js","/style.css"].includes(path)){
       const filename={"/":"index.html","/dashboard.js":"dashboard.js","/app.js":"app.js","/style.css":"style.css"}[path];
@@ -253,11 +261,7 @@ const admin=http.createServer(async(req,res)=>{
 });
 const collector=http.createServer(async(req,res)=>{
   try {
-    if(req.url==="/health" && req.method==="GET"){
-      res.setHeader("Access-Control-Allow-Origin", publicOrigin);
-      res.setHeader("Cache-Control", "no-store");
-      return send(res,200,{collector:"ke-chen-pageviews-v1",adminReady:admin.listening});
-    }
+    if(req.url==="/health" && req.method==="GET")return send(res,200,{collector:"ke-chen-pageviews-v1"});
     if(req.url!=="/visit" || req.method!=="POST" || req.headers.origin!==publicOrigin) return send(res,403,{});
     if(req.headers.dnt==="1" || req.headers["sec-gpc"]==="1") {res.writeHead(204);return res.end();}
     const path=await body(req,256);

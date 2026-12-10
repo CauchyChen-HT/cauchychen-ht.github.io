@@ -27,14 +27,12 @@ jobs:
           git switch --detach
           bash .devcontainer/start-admin.sh
           curl --fail --silent http://127.0.0.1:4181/ | grep -q 'id="signin"'
-          original=$(pgrep -f '^node admin/server[.]mjs "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:4181/api/stats)" = 401
-)
+          original=$(pgrep -f '^node admin/server[.]mjs$')
           bash .devcontainer/start-admin.sh
-          test "$(pgrep -f '^node admin/server[.]mjs "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:4181/api/stats)" = 401
-)" = "$original"
+          test "$(pgrep -f '^node admin/server[.]mjs$')" = "$original"
           kill -TERM "$original"
-          for i in {1..20}; do
-            if curl -fsS http://127.0.0.1:4182/health | grep -q '"adminReady":true'; then break; fi
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:4181/api/ready | grep -q '"ready":true'; then break; fi
             sleep 1
           done
           curl -fsS http://127.0.0.1:4181/ | grep -q 'id="signin"'
