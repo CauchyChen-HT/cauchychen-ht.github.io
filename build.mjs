@@ -169,7 +169,7 @@ const adminEntryVersion = createHash("sha256").update(readFileSync("theme/admin-
 const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管理台使用指南</h2>'+
   '<nav aria-label="指南目录">'+link("#first-login","首次登录")+link("#edit","编辑主页")+link("#stats","查看访问数据")+link("#papers-guide","同步论文")+'</nav>'+
   (space ? '<section id="first-login"><h3>登录私有管理台</h3><p>点击本页顶部的「进入私有管理台」，输入管理员密码。进入工作台后，可直接选择「编辑个人主页」或「查看访问数据」。</p><p>换设备时，请先在同一浏览器登录 GitHub 账号 CauchyChen-HT。</p></section>'+
-    '<section id="port-401"><h3>换设备登录</h3><p>使用工作区所有者的 GitHub 账号打开此页。点「启动或唤醒工作区」会在新标签页打开原工作区。如果 GitHub 显示 Restart codespace，请点一次。连接完成后回到此页，点「进入私有管理台」。</p></section>' :
+    '<section id="port-401"><h3>仅在工作区休眠时唤醒</h3><p>平时直接点「进入私有管理台」，无需打开工作区。401 或 GitHub 登录提示表示需要检查认证，不代表工作区休眠；请先登录工作区所有者的 GitHub 账号。如果确认工作区已休眠或未启动，返回本页点「仅在休眠时启动工作区」，并在 GitHub 显示 Restart codespace 时点一次。服务就绪后可直接进入管理台。</p></section>' :
     '<section id="first-login"><h3>首次配置</h3><p>使用仓库所有者账号创建工作区，待服务启动后从「端口」打开 4181。登录时勾选「设为我的常用管理台」，即可绑定此入口。</p></section>')+
   '<section id="edit"><h3>修改个人介绍并发布</h3><ol>'+
   '<li>登录后在「工作台」点 <strong>编辑个人主页</strong>，进入「个人资料」。</li>'+
@@ -189,6 +189,6 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
 page("manage.html", "", "主页管理",
   '<section class="owner-gate" lang="zh-CN"><img src="assets/portrait.png" width="74" height="96" alt=""><p class="gate-name">'+html(profile.name)+' · '+html(profile.affiliation)+'</p>'+
   '<h1>个人主页管理台</h1><p>登录后可以编辑个人资料、同步 Google Scholar 论文和查看访问趋势。</p>'+
-  (space ? '<a id="admin-entry" class="gate-primary" href="'+wakeEditor+'" target="_blank" rel="noopener" data-health="'+adminHealth+'">启动或唤醒工作区 ↗</a><p id="admin-status" class="gate-hint" role="status">正在检查管理服务是否就绪…</p><a id="admin-direct" href="'+editorBase+'">进入私有管理台 →</a>'
+  (space ? '<a id="admin-entry" class="gate-primary" href="'+editorBase+'" data-health="'+adminHealth+'">进入私有管理台 →</a><p id="admin-status" class="gate-hint" role="status">可直接进入管理台；仅在工作区休眠时需要启动。</p><a id="admin-wake" href="'+wakeEditor+'" target="_blank" rel="noopener">仅在休眠时启动工作区 ↗</a>'
     : '<a class="gate-primary" href="'+createEditor+'">启用新版管理台 →</a><p class="gate-hint">首次使用请以 CauchyChen-HT 登录 GitHub，点击 Create codespace。管理台会自动启动，登录时勾选「设为我的常用管理台」，系统会自动连接。之后在任何设备打开本页均可直接登录。</p><details><summary>已在使用之前的管理台？</summary><p><a href="https://cuddly-meme-4jrgrqqqxq7g27695-4181.app.github.dev/">打开原管理台</a> · <a href="https://cuddly-meme-4jrgrqqqxq7g27695.github.dev/">唤醒原工作区</a></p><p>已有访问记录保存在原工作区。</p></details>')+
   '<a class="guide-shortcut" href="#guide">查看图表和编辑操作说明 ↓</a></section>'+ownerGuide, '<link rel="stylesheet" href="assets/owner.css?v=guide2">'+(space ? '<script defer src="assets/admin-entry.js?v='+adminEntryVersion+'"></script>' : ''));
