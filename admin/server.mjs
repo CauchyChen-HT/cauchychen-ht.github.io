@@ -1,5 +1,6 @@
 import {readScholar, readCSV, mergePublications} from "./scholar.mjs";
 import {visitorAddress, locationDatabase} from "./visitor-location.mjs";
+import {cloudConfig, isEdgeEndpoint, verifyEdge, installCloud, combinedStats} from "./cloud-analytics.mjs";
 import http from "node:http";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -229,8 +230,19 @@ const admin=http.createServer(async(req,res)=>{
       documents.portfolio.adminWorkspace=name;
       return send(res,200,await publish(s,{base:input.base,documents}));
     }
+    if(path==="/api/collector/cloud" && req.method==="POST"){
+      const {account,token,base}=JSON.parse(await body(req,2048));
+      if(!s.documents || !s.base || base!==s.base) throw fail(409,"请重新载入管理台。");
+      const url=await installCloud(statsDir,account,token);
+      const documents=structuredClone(s.documents);
+      documents.portfolio.collectorUrl=url;
+      return send(res,200,await publish(s,{base,documents}));
+    }
     if(path==="/api/collector/check" && req.method==="POST"){
       if(!inCloud)throw fail(422,"请在 GitHub Codespaces 中使用此按钮。");
+      const config=await cloudConfig(statsDir);
+      if(config?.origin){await verifyEdge(config);return send(res,200,{url:config.origin+"/visit"});}
+      if(isEdgeEndpoint(s.documents?.portfolio.collectorUrl)) throw fail(422,"请先重新连接 Cloudflare 账户。");
       const host=workspaceName+"-4182."+forwardingDomain;
       const endpoint="https://"+host;
       let ok=false;
@@ -254,7 +266,8 @@ const admin=http.createServer(async(req,res)=>{
         if (place.country) counts.set(place.country,(counts.get(place.country)||0)+row.views);
       }
       const countries = [...counts].map(([country,views])=>({country,views})).sort((a,b)=>b.views-a.views || a.country.localeCompare(b.country));
-      return send(res,200,{days,geoReady:geo.ready,countries,recent:recent.map(row=>({...row,...places.get(row.ip)})),today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path LIMIT 50").all(cutoff)});
+      const local={days,geoReady:geo.ready,countries,recent:recent.map(row=>({...row,...places.get(row.ip)})),today:new Date().toISOString().slice(0,10),daily:db.prepare("SELECT day,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY day ORDER BY day DESC").all(cutoff),pages:db.prepare("SELECT path,sum(n) AS views FROM views WHERE day>=date('now',?) GROUP BY path ORDER BY views DESC,path").all(cutoff)};
+      return send(res,200,await combinedStats(statsDir,local,s.documents?.portfolio.collectorUrl));
     }
     throw fail(404,"地址不存在");
   } catch(e){send(res,e.status || (e instanceof SyntaxError ? 400 : 500),{error:e.status?e.message:"请求未完成，请检查输入或网络连接"});}

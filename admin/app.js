@@ -82,8 +82,23 @@ async function render(){
   if(here==="个人资料"){Object.keys(docs.portfolio.profile).forEach(k=>field(c,docs.portfolio.profile,k));return;}
   if(here==="统计设置"){
     const advanced=node("details");advanced.append(node("summary","自定义采集地址"));field(advanced,docs.portfolio,"collectorUrl");
-    c.append(node("p","启用后从下次访问起计数。工作区休眠时暂停采集，已有记录保存在同一工作区。"));
-    c.append(button("启用访问统计",async()=>{
+    const cloud=/\.workers\.dev\/visit$/.test(docs.portfolio.collectorUrl || "");
+    c.append(node("h2","后台访问统计"),node("p",cloud?"当前使用 Cloudflare。管理台关闭或休眠时，网站仍可记录访问。":"当前尚未切换至 Cloudflare。工作区休眠时，原采集服务会暂停。"));
+    const setup=node("details");setup.open=!cloud;setup.append(node("summary",cloud?"重新部署云端采集服务":"连接 Cloudflare 并启用后台采集"));
+    setup.append(node("p","使用免费 Workers 和 D1 即可。先在 Workers & Pages 启用 workers.dev 子域名，再从账户概览复制账户 ID。"));
+    const link=node("a","在 Cloudflare 创建部署令牌");link.href="https://dash.cloudflare.com/profile/api-tokens";link.target="_blank";link.rel="noopener";setup.append(link);
+    setup.append(node("p","选择自定义令牌，限定到自己的一个账户，并授予 Workers Scripts 和 D1 的编辑权限。部署令牌仅用于本次连接。"));
+    const account=node("input"),token=node("input");
+    account.autocomplete="off";token.type="password";token.autocomplete="off";
+    for(const [name,input] of [["Cloudflare 账户 ID",account],["部署令牌",token]]){const label=node("label",name);label.append(input);setup.append(label);}
+    setup.append(button("连接、验证并发布",async()=>{
+      if(dirty){note("请先发布当前编辑。");return;}
+      if(!account.value.trim() || !token.value.trim()){note("请填写账户 ID 和部署令牌。");return;}
+      $("desk").inert=true;note("正在创建云端采集服务并验证数据库读写…");
+      try{await api("collector/cloud",{account:account.value.trim(),token:token.value.trim(),base});await openDesk();go("访问统计");note("读写验证通过。GitHub Pages 部署完成后，新访问会自动记入云端。");}
+      catch(e){note(e.message);}finally{token.value="";$("desk").inert=false;}
+    }));c.append(setup);
+    c.append(button(cloud?"核验后台采集":"检查现有采集地址",async()=>{
       if(dirty){note("请先发布当前编辑，再启用访问统计。");return;}
       $("desk").inert=true;
       try{const r=await api("collector/check",{});const draft=structuredClone(docs);draft.portfolio.collectorUrl=r.url;

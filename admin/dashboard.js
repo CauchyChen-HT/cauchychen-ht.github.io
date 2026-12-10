@@ -9,6 +9,7 @@ function showStats(target, data, connected){
   label.append(select);barPanel.append(label);
   select.onchange=async()=>{select.disabled=true;try{const next=await api("stats?days="+select.value);if(active==="访问统计"){target.replaceChildren();showStats(target,next,connected);}}catch(e){note(e.message);}finally{select.disabled=false;}};
   barPanel.append(node("h2","每日浏览量"),node("p","过去 "+days+" 天共记录 "+total+" 次页面浏览（UTC）。"));
+  if(data.warning)barPanel.prepend(node("p",data.warning));
   if(!connected)barPanel.append(node("p","尚未启用访问统计。"),button("前往启用",()=>go("统计设置")));
   if(total){
     const counts=new Map(data.daily.map(r=>[r.day,r.views]));
@@ -40,7 +41,7 @@ function showStats(target, data, connected){
   }
   if(data.geoReady===false)source.append(node("p","离线地理库暂不可用。已取得的 IP 可在地理库就绪后解析。"));
   const credit=node("a","DB-IP");credit.href="https://db-ip.com/";credit.rel="noopener";credit.target="_blank";
-  const geoNote=node("small");geoNote.append("IP 归属地由 ",credit," 提供，表示网络出口。VPN、校园网和移动网络会影响定位。");source.append(geoNote);
+  const geoNote=node("small");geoNote.append(data.cloud?"云端记录使用 Cloudflare 定位，原工作区记录的 IP 归属地由 ":"IP 归属地由 ",credit," 提供，表示网络出口。VPN、校园网和移动网络会影响定位。");source.append(geoNote);
   target.append(source);
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const when = new Intl.DateTimeFormat("zh-CN", {dateStyle:"short", timeStyle:"medium", hour12:false});

@@ -156,7 +156,7 @@ for (const p of articles) {
 }
 if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"><h1>Visit statistics</h1><p>This site uses Matomo to count page views. The tracker runs without analytics cookies. Your browser sends page and connection information to ' + html(new URL(analyticsUrl).host) + '.</p><p>' + link("mailto:" + profile.email,profile.email) + '</p></div>');
 console.log("Built homepage, research, publications and " + articles.length + " article pages.");
-if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site records page views for up to 30 days. The page path is sent to ' + html(new URL(collector).host) + '. The private dashboard uses the network IP address, when available, to estimate the country and province or state with an offline DB-IP database. The counter sets no cookies and honors Do Not Track and Global Privacy Control.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
+if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site records page views for up to 30 days. The page path is sent to ' + html(new URL(collector).host) + '. ' + (new URL(collector).hostname.endsWith(".workers.dev") ? 'The collector stores the network IP address and the approximate country and region supplied by Cloudflare when available.' : 'The private dashboard uses the network IP address, when available, to estimate the country and province or state with an offline DB-IP database.') + ' The counter sets no cookies and honors Do Not Track and Global Privacy Control.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
 
 // Only a GitHub-verified owner session can register the active private editor.
 const space = site.adminWorkspace || "";
@@ -178,10 +178,10 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
   '<p>改获奖请点「更新经历与获奖」→ 展开奖项栏目和具体条目。改专利请点「管理专利」，发布后可在 '+link("publications.html#patents","Publications → Patents")+' 查看。修改后都使用同一个「保存并发布」按钮。</p></section>'+
   '<section id="stats"><h3>启用统计并看懂图表</h3><ol>'+
   '<li>在「工作台」点 <strong>查看访问数据</strong>。已有数据时，用「时间范围」切换最近 7 天或 30 天。「每日浏览量」按 UTC 日期汇总，「热门页面」按页面浏览次数排序。</li>'+
-  '<li>首次看到「尚未启用访问统计」，点 <strong>前往启用</strong> → <strong>启用访问统计</strong>。系统会检测接收地址并发布配置。</li>'+
-  '<li>若提示端口尚未公开，回到同一个 GitHub 工作区的 <strong>PORTS</strong> 面板。在 <strong>4182 · 访问统计接收端</strong> 这一行点右键，选 <strong>Port Visibility → Public</strong>，让公开主页可以发送浏览计数。管理员登录用的 <strong>4181 保持 Private</strong>。回管理台再点「启用访问统计」。</li>'+
+  '<li>在管理台打开 <strong>统计设置 → 连接 Cloudflare 并启用后台采集</strong>。按提示填写账户信息，点 <strong>连接、验证并发布</strong>。</li>'+
+  '<li>显示读写验证通过后，等 GitHub Pages 发布完成。此后可关闭管理台，访客打开主页时会直接向 Cloudflare 发送记录。</li>'+
   '<li>配置部署后，在普通浏览窗口打开个人主页，再点开一篇论文。回到工作台重新点「查看访问数据」即可刷新。如果浏览器启用了 Do Not Track 或全局隐私控制，该次访问会被跳过。</li></ol>'+
-  '<p>这里统计页面浏览次数，同一人打开两页可以计两次。启用前的访问无法补录；工作区休眠时暂停采集。最近 30 天的记录保存在该工作区。</p></section>'+
+  '<p>这里统计页面浏览次数，同一人打开两页可以计两次。启用前的访问无法补录。'+(collector && new URL(collector).hostname.endsWith(".workers.dev")?'Cloudflare 在管理台休眠时仍可接收访问，保留最近 30 天的记录。':'当前采集依赖工作区运行。管理台「统计设置」可以连接 Cloudflare，启用休眠期间的后台采集。')+'</p></section>'+
   '<section id="papers-guide"><h3>从 Google Scholar 更新论文</h3><ol>'+
   '<li>在「工作台」点 <strong>同步与管理论文</strong>，再点 <strong>同步 Google Scholar 并发布</strong>。页面会显示匹配、新增、更新篇数。</li>'+
   '<li>如遇 Google 人工验证，点击「打开我的 Google Scholar 主页」，选择要导出的论文并导出 CSV。回到管理台展开「Google 要求验证？从 Scholar CSV 导入」，选择文件并点「导入 CSV 并发布」。</li>'+
