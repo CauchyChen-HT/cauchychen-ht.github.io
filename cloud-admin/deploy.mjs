@@ -32,7 +32,9 @@ const database=databases.find(item=>item.name===collector);
 if(!database?.uuid)throw Error("Existing visit database not found; no new database will be created");
 const form=new FormData();
 form.set("metadata",JSON.stringify({
-  main_module:"cloud-admin/worker.mjs",compatibility_date:"2026-11-02",compatibility_flags:["nodejs_compat"],
+  main_module:"cloud-admin/worker.mjs",compatibility_date:"2026-11-02",
+  // Enable fail-closed fetch redirects on this compatibility date for Google and GitHub credentials.
+  compatibility_flags:["nodejs_compat","fetch_redirect_error"],
   bindings:[
     {name:"VISITS",type:"d1",id:database.uuid},
     {name:"GITHUB_TOKEN",type:"secret_text",text:githubToken},
