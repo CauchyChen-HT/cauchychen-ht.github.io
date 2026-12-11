@@ -1,5 +1,6 @@
 import {readScholar,readCSV,mergePublications} from "../admin/scholar.mjs";
 import {ui} from "./ui.mjs";
+import {configured, finishLogin, logoutCookie, session, startLogin} from "./auth.mjs";
 export const REPO="CauchyChen-HT/cauchychen-ht.github.io";
 export const ORIGIN="https://ke-chen-admin-3d9141e8e106.chencauchy0.workers.dev";
 export const COLLECTOR="https://ke-chen-visits-3d9141e8e106.chencauchy0.workers.dev/visit";
@@ -20,31 +21,6 @@ async function body(req,limit=1024*1024){
   for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();throw fail(413,"请求内容过大");}parts.push(value);}
   const bytes=new Uint8Array(size);let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.length;}
   return JSON.parse(new TextDecoder().decode(bytes));
-}
-const b64url=value=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(value.length/4)*4,"=")),c=>c.charCodeAt(0));
-const jwtPart=value=>JSON.parse(new TextDecoder().decode(b64url(value)));
-export async function verifyAccess(req,env){
-  const issuer=env.ACCESS_TEAM_DOMAIN;
-  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)||!env.ACCESS_AUD)throw fail(503,"Cloudflare Access 配置不完整");
-  const token=req.headers.get("Cf-Access-Jwt-Assertion"),parts=token?.split(".");
-  if(parts?.length!==3||token.length>16384||parts.some(part=>!/^[A-Za-z0-9_-]+$/.test(part)))throw fail(403,"缺少有效的 Cloudflare Access 身份令牌");
-  let header,payload;try{header=jwtPart(parts[0]);payload=jwtPart(parts[1]);}catch{throw fail(403,"身份令牌格式无效");}
-  if(header?.alg!=="RS256"||typeof header.kid!=="string"||!payload||typeof payload!=="object")throw fail(403,"身份令牌格式无效");
-  const now=Math.floor(Date.now()/1000),aud=Array.isArray(payload.aud)?payload.aud:[payload.aud];
-  if(payload.iss!==issuer||!aud.includes(env.ACCESS_AUD)||payload.type!=="app"||!Number.isFinite(payload.exp)||payload.exp<=now||(payload.nbf!==undefined&&(!Number.isFinite(payload.nbf)||payload.nbf>now+30)))throw fail(403,"身份令牌声明无效");
-  let keys;try{const response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(10000),cf:{cacheEverything:true,cacheTtlByStatus:{"200":300,"400-599":0}}});if(!response.ok)throw Error();keys=(await response.json()).keys;}catch{throw fail(503,"暂时无法核验 Cloudflare Access 签名");}
-  const jwk=Array.isArray(keys)&&keys.find(key=>key.kid===header.kid&&key.kty==="RSA");
-  if(!jwk)throw fail(403,"身份令牌签名密钥无效");
-  let valid=false;try{const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,b64url(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));}catch{}
-  if(!valid)throw fail(403,"身份令牌签名无效");
-  return payload;
-}
-export async function owner(req,env){
-  // The header is accepted only after cryptographic verification; raw identity headers are ignored.
-  if(new URL(req.url).origin!==ORIGIN||!env.ADMIN_EMAIL?.trim()||!env.GITHUB_TOKEN)throw fail(403,"管理台尚未授权，请启用 Cloudflare Access");
-  const payload=await verifyAccess(req,env);
-  const expected=env.ADMIN_EMAIL.trim().toLowerCase();
-  if(typeof payload.email!=="string"||payload.email.toLowerCase()!==expected)throw fail(403,"仅允许指定管理员访问");
 }
 async function github(env,path,method="GET",data){
   let response;
@@ -132,7 +108,19 @@ export async function statistics(env,days){
 export default {async fetch(req,env){
   const u=new URL(req.url);
   try{
-    await owner(req,env);
+    if(u.origin!==ORIGIN)throw fail(403,"访问地址无效");
+    if(!configured(env)||!env.GITHUB_TOKEN)throw fail(503,"管理台登录配置不完整");
+    if(req.method==="GET"&&u.pathname==="/auth/login")return await startLogin(env,ORIGIN,headers);
+    if(req.method==="GET"&&u.pathname==="/auth/callback")return await finishLogin(req,env,ORIGIN,headers);
+    const serveAsset=asset=>new Response(asset.body,{headers:{...headers,"Content-Type":asset.type}});
+    if(req.method==="GET"&&u.pathname==="/style.css"&&ui["/style.css"])return serveAsset(ui["/style.css"]);
+    const identity=await session(req,env);
+    if(!identity&&req.method==="GET"&&u.pathname==="/"&&ui["/login"]){
+      const message=u.searchParams.get("login")==="denied"?"登录未完成。请使用指定的 Google 管理员账号重试。":"";
+      return serveAsset({...ui["/login"],body:ui["/login"].body.replace("<!-- LOGIN_STATUS -->",message)});
+    }
+    if(!identity)throw fail(401,"请使用 Google 账号登录");
+    if(u.pathname==="/login")throw fail(404,"地址不存在");
     if(req.method==="GET"&&Object.hasOwn(ui,u.pathname))return new Response(ui[u.pathname].body,{headers:{...headers,"Content-Type":ui[u.pathname].type}});
     if(!u.pathname.startsWith("/api/"))throw fail(404,"地址不存在");
     if(req.method==="POST"){
@@ -143,8 +131,9 @@ export default {async fetch(req,env){
     if(req.method==="GET"){
       if(route==="/api/site")return json(await snapshot(env));
       if(route==="/api/stats")return json(await statistics(env,u.searchParams.get("days")==="7"?7:30));
-      if(route==="/api/ready")return json({service:"ke-chen-cloud-admin",ready:true});
+      if(route==="/api/ready")return json({service:"ke-chen-cloud-admin",ready:true,commit:env.DEPLOYED_COMMIT??null});
     }else{
+      if(route==="/api/logout")return Response.json({ok:true},{headers:{...headers,"Set-Cookie":logoutCookie()}});
       if(route==="/api/publish"){const input=await body(req);return json(await publish(env,await fresh(env,input.base),input.documents));}
       if(route==="/api/scholar/sync"||route==="/api/scholar/import"){
         const input=await body(req),current=await fresh(env,input.base);

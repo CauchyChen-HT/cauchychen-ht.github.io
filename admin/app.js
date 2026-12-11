@@ -1,5 +1,5 @@
 "use strict";
-const accessMode=document.documentElement.dataset.auth==="access";
+const cloudMode=document.documentElement.dataset.auth==="google";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const labels={name:"名称",role:"职称或身份",affiliation:"单位",location:"所在地",intro:"研究简介",email:"邮箱",background:"个人介绍",scholar:"Google Scholar",github:"GitHub",orcid:"ORCID",id:"ID",topic:"研究方向 ID",title:"标题",authors:"作者（英文逗号分隔）",year:"Scholar 年份",issueYear:"卷期年份",journal:"期刊",volume:"卷",pages:"页码或文章号",doi:"DOI",kind:"成果类型",group:"研究类别",focus:"方向页标题",overview:"方向页简介",figures:"配图",src:"图片地址",original:"原图链接",caption:"图注",credit:"图源",source:"出版商链接",heading:"栏目",items:"条目",detail:"说明",period:"日期或期间",chinese:"中文名称",application:"申请号",publication:"公开号",filed:"申请日",published:"公开日",inventors:"发明人",applicant:"申请人",status:"状态",url:"记录链接",description:"说明",collectorUrl:"统计接收地址"};
@@ -9,13 +9,14 @@ const sections=["工作台","访问统计","个人资料","研究方向","论文
 function note(text){$("status").textContent=text;}
 async function api(path,body){
   const headers = {"Content-Type":"application/json"};
-  if (body !== undefined && !accessMode) {
+  if (body !== undefined && !cloudMode) {
     const challenge = await fetch("/api/form-token", {cache:"no-store"});
     if (!challenge.ok) throw new Error("管理台连接已中断，请刷新后重新登录");
     headers["X-Form-Token"] = (await challenge.json()).token;
   }
   const response=await fetch("/api/"+path,body===undefined?{}:{method:"POST",headers,body:JSON.stringify(body)});
-  const data=await response.json().catch(()=>{throw new Error(accessMode?"管理台连接或 Access 会话已中断。请在新标签页打开管理台确认登录后重试。":"管理台连接已中断，请刷新后重新登录");});
+  const data=await response.json().catch(()=>{throw new Error(cloudMode?"管理台连接已中断。请在新标签页打开管理台确认登录后重试。":"管理台连接已中断，请刷新后重新登录");});
+  if(response.status===401&&cloudMode)throw new Error("Google 登录会话已结束。请在新标签页重新登录，再回到这里重试。");
   if(!response.ok)throw new Error(data.error||"请求失败");
   return data;
 }
@@ -85,7 +86,7 @@ async function render(){
     const advanced=node("details");advanced.append(node("summary","自定义采集地址"));field(advanced,docs.portfolio,"collectorUrl");
     const cloud=/\.workers\.dev\/visit$/.test(docs.portfolio.collectorUrl || "");
     c.append(node("h2","后台访问统计"),node("p",cloud?"当前使用 Cloudflare。管理台关闭或休眠时，网站仍可记录访问。":"当前尚未切换至 Cloudflare。工作区休眠时，原采集服务会暂停。"));
-    if(accessMode){
+    if(cloudMode){
       c.append(node("p","云端管理台只读绑定现有 D1 访问数据库，不会创建、重建或清空数据库。"));
       c.append(node("p","采集地址："+docs.portfolio.collectorUrl));
       c.append(button("核验 D1 读取",async()=>{$("desk").inert=true;try{const r=await api("collector/check",{});note(r.verified?"已成功读取现有 D1 访问数据库。":"核验未通过");}catch(e){note(e.message);}finally{$("desk").inert=false;}}));return;
@@ -117,7 +118,7 @@ async function render(){
   list(c,obj[k],k);
 }
 const currentWorkspace=location.hostname.match(/^([a-z0-9-]+)-4181\.app\.github\.dev$/)?.[1];
-$("bind-option").hidden=!currentWorkspace;
+if(!cloudMode)$("bind-option").hidden=!currentWorkspace;
 function startPanel(c){
   if(currentWorkspace && docs.portfolio.adminWorkspace!==currentWorkspace){
     const setup=node("div");setup.className="setup";setup.append(node("h2","把此管理台绑定到个人主页"),node("p","绑定后，换手机或电脑都能从主页的管理入口直接登录。"));
@@ -142,12 +143,12 @@ function startPanel(c){
 }
 async function openDesk(){
   const data=await api("site");docs=data.documents;base=data.base;dirty=false;
-  docs.portfolio.collectorUrl??="";$("login").hidden=true;$("desk").hidden=false;$("logout").hidden=false;
+  docs.portfolio.collectorUrl??="";if(!cloudMode)$("login").hidden=true;$("desk").hidden=false;$("logout").hidden=false;
   await render();
 }
 async function go(section){active=section;try{await render();}catch(e){note(e.message);}}
 sections.forEach(s=>$("menu").append(button(s,()=>go(s))));
-if(!accessMode)$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");
+if(!cloudMode)$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");
     if(currentWorkspace && $("remember-space").checked && docs.portfolio.adminWorkspace!==currentWorkspace){
       $("desk").inert=true;
       try{await api("workspace/bind",{base});await openDesk();note("已设为常用管理台。部署后可从个人主页直接登录。");}
@@ -155,6 +156,7 @@ if(!accessMode)$("signin").onsubmit=async e=>{e.preventDefault();try{await api("
       finally{$("desk").inert=false;}
     }}catch(err){note(err.message);}};
 $("publish").onclick=async()=>{if(!dirty)return;$("publish").disabled=true;$("desk").inert=true;note("正在生成页面并提交到 GitHub…");try{const r=await api("publish",{base,documents:docs});base=r.sha;dirty=false;note(r.unchanged?"没有内容变动":"已提交 "+base.slice(0,8)+"。GitHub Pages 正在部署。");}catch(e){note(e.message);}finally{$("desk").inert=false;$("publish").disabled=!dirty;}};
-$("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;if(accessMode){dirty=false;location.assign("/cdn-cgi/access/logout");return;}try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
+$("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;try{await api("logout",{});dirty=false;location.replace("/");}catch(e){note(e.message);}};
+if(cloudMode)window.addEventListener("pageshow",event=>{if(event.persisted&&!dirty)location.reload();});
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
-if(accessMode){openDesk().then(()=>note("")).catch(e=>note(e.message));}else openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});
+if(cloudMode){openDesk().then(()=>note("")).catch(e=>note(e.message));}else openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});
