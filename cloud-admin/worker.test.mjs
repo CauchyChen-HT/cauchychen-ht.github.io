@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {verifyAccess} from "./worker.mjs";
+import worker,{ORIGIN,validateDocuments,verifyAccess} from "./worker.mjs";
+import {loadAssets} from "./assets.mjs";
+import {readFile,readdir} from "node:fs/promises";
 const enc=value=>Buffer.from(typeof value==="string"?value:JSON.stringify(value)).toString("base64url");
 
 test("verifies Access signature, issuer, audience, time and email claims",async t=>{
@@ -14,6 +16,27 @@ test("verifies Access signature, issuer, audience, time and email claims",async 
   await assert.rejects(verifyAccess(await request({aud:["wrong"]}),env));
   await assert.rejects(verifyAccess(await request({iss:"https://attacker.example"}),env));
   await assert.rejects(verifyAccess(await request({exp:1}),env));
-  const forged=(await token()).replace(/.$/,"A");
+  const [protectedHeader,payload,signature]=(await token()).split(".");
+  const wrongSignature=(signature.startsWith("A")?"B":"A")+signature.slice(1);
+  const forged=[protectedHeader,payload,wrongSignature].join(".");
   await assert.rejects(verifyAccess(new Request("https://example.test",{headers:{"Cf-Access-Jwt-Assertion":forged}}),env));
+  const adminEnv={...env,ADMIN_EMAIL:"owner@example.com",GITHUB_TOKEN:"test-only"};
+  const check=(headers,init={})=>worker.fetch(new Request(ORIGIN+"/api/ready",{...init,headers}),adminEnv);
+  assert.equal((await check({"Cf-Access-Authenticated-User-Email":"owner@example.com"})).status,403);
+  assert.equal((await check({"Cf-Access-Jwt-Assertion":await token({email:"other@example.com"})})).status,403);
+  assert.equal((await check({"Cf-Access-Jwt-Assertion":await token()})).status,200);
+  assert.equal((await check({"Cf-Access-Jwt-Assertion":await token(),Origin:"https://elsewhere.example"},{method:"POST"})).status,403);
+});
+
+test("packages the Chinese dashboard and accepts existing site data",async()=>{
+  const assets=await loadAssets();
+  assert.match(assets["/"].body,/lang="zh-CN" data-auth="access"/);
+  for(const route of ["/app.js","/dashboard.js","/style.css"]){
+    assert.ok(assets["/"].body.includes(`"${route}"`));
+    assert.ok(assets[route].body.length>0);
+  }
+  const names=["portfolio","experience","patents"];
+  const documents=Object.fromEntries(await Promise.all(names.map(async name=>[name,JSON.parse(await readFile(new URL(`../data/${name}.json`,import.meta.url),"utf8"))])));
+  const paths=new Set((await readdir(new URL("../figures/",import.meta.url))).map(file=>`figures/${file}`));
+  assert.doesNotThrow(()=>validateDocuments(documents,documents,paths));
 });

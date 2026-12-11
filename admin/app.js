@@ -15,7 +15,7 @@ async function api(path,body){
     headers["X-Form-Token"] = (await challenge.json()).token;
   }
   const response=await fetch("/api/"+path,body===undefined?{}:{method:"POST",headers,body:JSON.stringify(body)});
-  const data=await response.json();
+  const data=await response.json().catch(()=>{throw new Error(accessMode?"管理台连接或 Access 会话已中断。请在新标签页打开管理台确认登录后重试。":"管理台连接已中断，请刷新后重新登录");});
   if(!response.ok)throw new Error(data.error||"请求失败");
   return data;
 }
@@ -87,7 +87,8 @@ async function render(){
     c.append(node("h2","后台访问统计"),node("p",cloud?"当前使用 Cloudflare。管理台关闭或休眠时，网站仍可记录访问。":"当前尚未切换至 Cloudflare。工作区休眠时，原采集服务会暂停。"));
     if(accessMode){
       c.append(node("p","云端管理台只读绑定现有 D1 访问数据库，不会创建、重建或清空数据库。"));
-      c.append(button("核验现有采集与数据库",async()=>{if(dirty){note("请先发布当前编辑。");return;}$("desk").inert=true;try{const r=await api("collector/check",{});note(r.verified?"现有 Cloudflare 采集服务与 D1 数据库连接正常。":"核验未通过");}catch(e){note(e.message);}finally{$("desk").inert=false;}}),advanced);return;
+      c.append(node("p","采集地址："+docs.portfolio.collectorUrl));
+      c.append(button("核验 D1 读取",async()=>{$("desk").inert=true;try{const r=await api("collector/check",{});note(r.verified?"已成功读取现有 D1 访问数据库。":"核验未通过");}catch(e){note(e.message);}finally{$("desk").inert=false;}}));return;
     }
     const setup=node("details");setup.open=!cloud;setup.append(node("summary",cloud?"重新部署云端采集服务":"连接 Cloudflare 并启用后台采集"));
     setup.append(node("p","使用免费 Workers 和 D1 即可。先在 Workers & Pages 启用 workers.dev 子域名，再从账户概览复制账户 ID。"));
@@ -146,7 +147,7 @@ async function openDesk(){
 }
 async function go(section){active=section;try{await render();}catch(e){note(e.message);}}
 sections.forEach(s=>$("menu").append(button(s,()=>go(s))));
-$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");
+if(!accessMode)$("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("password").value});$("password").value="";await openDesk();note("");
     if(currentWorkspace && $("remember-space").checked && docs.portfolio.adminWorkspace!==currentWorkspace){
       $("desk").inert=true;
       try{await api("workspace/bind",{base});await openDesk();note("已设为常用管理台。部署后可从个人主页直接登录。");}
@@ -156,4 +157,4 @@ $("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{passwor
 $("publish").onclick=async()=>{if(!dirty)return;$("publish").disabled=true;$("desk").inert=true;note("正在生成页面并提交到 GitHub…");try{const r=await api("publish",{base,documents:docs});base=r.sha;dirty=false;note(r.unchanged?"没有内容变动":"已提交 "+base.slice(0,8)+"。GitHub Pages 正在部署。");}catch(e){note(e.message);}finally{$("desk").inert=false;$("publish").disabled=!dirty;}};
 $("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;if(accessMode){dirty=false;location.assign("/cdn-cgi/access/logout");return;}try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
-if(accessMode){$("login").hidden=true;openDesk().catch(e=>note(e.message));}else openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});
+if(accessMode){openDesk().then(()=>note("")).catch(e=>note(e.message));}else openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});
