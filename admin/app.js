@@ -1,4 +1,5 @@
 "use strict";
+const accessMode=document.documentElement.dataset.auth==="access";
 const $=id=>document.getElementById(id);
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const labels={name:"名称",role:"职称或身份",affiliation:"单位",location:"所在地",intro:"研究简介",email:"邮箱",background:"个人介绍",scholar:"Google Scholar",github:"GitHub",orcid:"ORCID",id:"ID",topic:"研究方向 ID",title:"标题",authors:"作者（英文逗号分隔）",year:"Scholar 年份",issueYear:"卷期年份",journal:"期刊",volume:"卷",pages:"页码或文章号",doi:"DOI",kind:"成果类型",group:"研究类别",focus:"方向页标题",overview:"方向页简介",figures:"配图",src:"图片地址",original:"原图链接",caption:"图注",credit:"图源",source:"出版商链接",heading:"栏目",items:"条目",detail:"说明",period:"日期或期间",chinese:"中文名称",application:"申请号",publication:"公开号",filed:"申请日",published:"公开日",inventors:"发明人",applicant:"申请人",status:"状态",url:"记录链接",description:"说明",collectorUrl:"统计接收地址"};
@@ -8,7 +9,7 @@ const sections=["工作台","访问统计","个人资料","研究方向","论文
 function note(text){$("status").textContent=text;}
 async function api(path,body){
   const headers = {"Content-Type":"application/json"};
-  if (body !== undefined) {
+  if (body !== undefined && !accessMode) {
     const challenge = await fetch("/api/form-token", {cache:"no-store"});
     if (!challenge.ok) throw new Error("管理台连接已中断，请刷新后重新登录");
     headers["X-Form-Token"] = (await challenge.json()).token;
@@ -84,6 +85,10 @@ async function render(){
     const advanced=node("details");advanced.append(node("summary","自定义采集地址"));field(advanced,docs.portfolio,"collectorUrl");
     const cloud=/\.workers\.dev\/visit$/.test(docs.portfolio.collectorUrl || "");
     c.append(node("h2","后台访问统计"),node("p",cloud?"当前使用 Cloudflare。管理台关闭或休眠时，网站仍可记录访问。":"当前尚未切换至 Cloudflare。工作区休眠时，原采集服务会暂停。"));
+    if(accessMode){
+      c.append(node("p","云端管理台只读绑定现有 D1 访问数据库，不会创建、重建或清空数据库。"));
+      c.append(button("核验现有采集与数据库",async()=>{if(dirty){note("请先发布当前编辑。");return;}$("desk").inert=true;try{const r=await api("collector/check",{});note(r.verified?"现有 Cloudflare 采集服务与 D1 数据库连接正常。":"核验未通过");}catch(e){note(e.message);}finally{$("desk").inert=false;}}),advanced);return;
+    }
     const setup=node("details");setup.open=!cloud;setup.append(node("summary",cloud?"重新部署云端采集服务":"连接 Cloudflare 并启用后台采集"));
     setup.append(node("p","使用免费 Workers 和 D1 即可。先在 Workers & Pages 启用 workers.dev 子域名，再从账户概览复制账户 ID。"));
     const link=node("a","在 Cloudflare 创建部署令牌");link.href="https://dash.cloudflare.com/profile/api-tokens";link.target="_blank";link.rel="noopener";setup.append(link);
@@ -149,6 +154,6 @@ $("signin").onsubmit=async e=>{e.preventDefault();try{await api("login",{passwor
       finally{$("desk").inert=false;}
     }}catch(err){note(err.message);}};
 $("publish").onclick=async()=>{if(!dirty)return;$("publish").disabled=true;$("desk").inert=true;note("正在生成页面并提交到 GitHub…");try{const r=await api("publish",{base,documents:docs});base=r.sha;dirty=false;note(r.unchanged?"没有内容变动":"已提交 "+base.slice(0,8)+"。GitHub Pages 正在部署。");}catch(e){note(e.message);}finally{$("desk").inert=false;$("publish").disabled=!dirty;}};
-$("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
+$("logout").onclick=async()=>{if(dirty&&!confirm("放弃未发布的修改并退出？"))return;if(accessMode){dirty=false;location.assign("/cdn-cgi/access/logout");return;}try{await api("logout",{});dirty=false;location.reload();}catch(e){note(e.message);}};
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
-openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});
+if(accessMode){$("login").hidden=true;openDesk().catch(e=>note(e.message));}else openDesk().catch(e=>{if(e.message!=="请登录")note(e.message);});

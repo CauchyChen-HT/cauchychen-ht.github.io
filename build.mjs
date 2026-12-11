@@ -158,7 +158,14 @@ if (analyticsUrl) page("privacy.html","","Visit statistics",'<div class="detail"
 console.log("Built homepage, research, publications and " + articles.length + " article pages.");
 if (collector) page("privacy.html", "", "Visit statistics", '<div class="detail"><h1>Visit statistics</h1><p>This site records page views for up to 30 days. The page path is sent to ' + html(new URL(collector).host) + '. ' + (new URL(collector).hostname.endsWith(".workers.dev") ? 'The collector stores the network IP address and the approximate country and region supplied by Cloudflare when available.' : 'The private dashboard uses the network IP address, when available, to estimate the country and province or state with an offline DB-IP database.') + ' The counter sets no cookies and honors Do Not Track and Global Privacy Control.</p>' + (analyticsUrl ? '<p>Matomo is also enabled on this site.</p>' : '') + '</div>');
 
-// Only a GitHub-verified owner session can register the active private editor.
+// The public entry changes only after the cloud service has verified GitHub and D1, then committed this marker.
+let cloudAdmin="";
+if(existsSync("data/admin-service.json")){
+  const configured=JSON.parse(readFileSync("data/admin-service.json","utf8")).url;
+  cloudAdmin=url(configured);
+  if(cloudAdmin!=="https://ke-chen-admin-3d9141e8e106.chencauchy0.workers.dev/")throw new Error("Unexpected cloud administration service");
+}
+// Keep the legacy workspace available until cloud activation succeeds.
 const space = site.adminWorkspace || "";
 if (space && !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(space)) throw new Error("Invalid workspace name");
 const createEditor = "https://codespaces.new/CauchyChen-HT/cauchychen-ht.github.io";
@@ -168,7 +175,7 @@ const adminHealth = editorBase + "api/ready";
 const adminEntryVersion = createHash("sha256").update(readFileSync("theme/admin-entry.js")).digest("hex").slice(0,12);
 const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管理台使用指南</h2>'+
   '<nav aria-label="指南目录">'+link("#first-login","首次登录")+link("#edit","编辑主页")+link("#stats","查看访问数据")+link("#papers-guide","同步论文")+'</nav>'+
-  (space ? '<section id="first-login"><h3>登录私有管理台</h3><p>点击本页顶部的「进入私有管理台」，输入管理员密码。进入工作台后，可直接选择「编辑个人主页」或「查看访问数据」。</p><p>换设备时，请先在同一浏览器登录 GitHub 账号 CauchyChen-HT。</p></section>'+
+  (cloudAdmin ? '<section id="first-login"><h3>登录云端管理台</h3><p>点击本页顶部的「进入云端管理台」，通过 Cloudflare Access 验证指定管理员邮箱。验证成功后可直接编辑主页、同步论文和查看原有 D1 访问数据。</p><p>管理台无需唤醒 Codespaces；退出时请点击管理台右上角的“退出”。</p></section>' : space ? '<section id="first-login"><h3>登录私有管理台</h3><p>点击本页顶部的「进入私有管理台」，输入管理员密码。进入工作台后，可直接选择「编辑个人主页」或「查看访问数据」。</p><p>换设备时，请先在同一浏览器登录 GitHub 账号 CauchyChen-HT。</p></section>'+
     '<section id="port-401"><h3>恢复 404 或休眠连接</h3><p>平时直接进入管理台。401/403 或 GitHub 登录提示不代表休眠，请确认已登录工作区所有者账号。404/502/503 表示私有端口未能正常打开，可能是工作区休眠、端口转发异常或认证失效。点击顶部恢复入口打开原工作区，若显示 Restart codespace，请点击一次。连接完成后在 Ports（端口）面板打开 4181；如果列表没有 4181，可使用 Forward a Port 添加 4181，保持 Private 可见性。如果服务未启动，在工作区终端运行 <code>bash .devcontainer/start-admin.sh</code>，再从端口面板打开管理台。无需新建工作区。</p></section>' :
     '<section id="first-login"><h3>首次配置</h3><p>使用仓库所有者账号创建工作区，待服务启动后从「端口」打开 4181。登录时勾选「设为我的常用管理台」，即可绑定此入口。</p></section>')+
   '<section id="edit"><h3>修改个人介绍并发布</h3><ol>'+
@@ -189,6 +196,6 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
 page("manage.html", "", "主页管理",
   '<section class="owner-gate" lang="zh-CN"><img src="assets/portrait.png" width="74" height="96" alt=""><p class="gate-name">'+html(profile.name)+' · '+html(profile.affiliation)+'</p>'+
   '<h1>个人主页管理台</h1><p>登录后可以编辑个人资料、同步 Google Scholar 论文和查看访问趋势。</p>'+
-  (space ? '<a id="admin-entry" class="gate-primary" href="'+editorBase+'" target="_blank" rel="noopener" data-health="'+adminHealth+'">进入私有管理台 →</a><p id="admin-status" class="gate-hint" role="status">正在检查管理服务。若直接登录出现 404，请返回本页恢复连接。</p><a id="admin-wake" href="'+wakeEditor+'" target="_blank" rel="noopener">遇到 404 或工作区休眠？恢复连接 ↗</a>'
+  (cloudAdmin ? '<a class="gate-primary" href="'+cloudAdmin+'">进入云端管理台 →</a><p class="gate-hint">使用 Cloudflare Access 验证管理员邮箱，无需唤醒工作区。退出请使用管理台右上角的“退出”。</p>' : space ? '<a id="admin-entry" class="gate-primary" href="'+editorBase+'" target="_blank" rel="noopener" data-health="'+adminHealth+'">进入私有管理台 →</a><p id="admin-status" class="gate-hint" role="status">正在检查管理服务。若直接登录出现 404，请返回本页恢复连接。</p><a id="admin-wake" href="'+wakeEditor+'" target="_blank" rel="noopener">遇到 404 或工作区休眠？恢复连接 ↗</a>'
     : '<a class="gate-primary" href="'+createEditor+'">启用新版管理台 →</a><p class="gate-hint">首次使用请以 CauchyChen-HT 登录 GitHub，点击 Create codespace。管理台会自动启动，登录时勾选「设为我的常用管理台」，系统会自动连接。之后在任何设备打开本页均可直接登录。</p><details><summary>已在使用之前的管理台？</summary><p><a href="https://cuddly-meme-4jrgrqqqxq7g27695-4181.app.github.dev/">打开原管理台</a> · <a href="https://cuddly-meme-4jrgrqqqxq7g27695.github.dev/">唤醒原工作区</a></p><p>已有访问记录保存在原工作区。</p></details>')+
-  '<a class="guide-shortcut" href="#guide">查看图表和编辑操作说明 ↓</a></section>'+ownerGuide, '<link rel="stylesheet" href="assets/owner.css?v=guide2">'+(space ? '<script defer src="assets/admin-entry.js?v='+adminEntryVersion+'"></script>' : ''));
+  '<a class="guide-shortcut" href="#guide">查看图表和编辑操作说明 ↓</a></section>'+ownerGuide, '<link rel="stylesheet" href="assets/owner.css?v=guide2">'+(!cloudAdmin&&space ? '<script defer src="assets/admin-entry.js?v='+adminEntryVersion+'"></script>' : ''));

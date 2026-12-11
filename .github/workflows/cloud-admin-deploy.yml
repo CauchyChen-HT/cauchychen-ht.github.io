@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --check cloud-admin/worker.mjs && node --check cloud-admin/app.js && node --check cloud-admin/deploy.mjs
+      - run: node --check cloud-admin/worker.mjs && node --check admin/app.js && node --check cloud-admin/deploy.mjs
+      - run: node --test cloud-admin/worker.test.mjs admin/scholar.test.mjs
       - run: node cloud-admin/deploy.mjs
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

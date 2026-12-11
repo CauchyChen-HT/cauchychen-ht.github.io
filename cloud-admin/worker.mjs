@@ -1,4 +1,4 @@
-import {readScholar,readCSV,mergePublications} from "./scholar.mjs";
+import {readScholar,readCSV,mergePublications} from "../admin/scholar.mjs";
 import {ui} from "./ui.mjs";
 export const REPO="CauchyChen-HT/cauchychen-ht.github.io";
 export const ORIGIN="https://ke-chen-admin-3d9141e8e106.chencauchy0.workers.dev";
@@ -21,11 +21,31 @@ async function body(req,limit=1024*1024){
   const bytes=new Uint8Array(size);let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.length;}
   return JSON.parse(new TextDecoder().decode(bytes));
 }
+const b64url=value=>Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(value.length/4)*4,"=")),c=>c.charCodeAt(0));
+const jwtPart=value=>JSON.parse(new TextDecoder().decode(b64url(value)));
+export async function verifyAccess(req,env){
+  if(!env.ACCESS_TEAM_DOMAIN||!env.ACCESS_AUD)throw fail(503,"Cloudflare Access 配置不完整");
+  const token=req.headers.get("Cf-Access-Jwt-Assertion"),parts=token?.split(".");
+  if(parts?.length!==3)throw fail(403,"缺少 Cloudflare Access 身份令牌");
+  let header,payload;try{header=jwtPart(parts[0]);payload=jwtPart(parts[1]);}catch{throw fail(403,"身份令牌格式无效");}
+  if(header.alg!=="RS256"||typeof header.kid!=="string")throw fail(403,"身份令牌算法无效");
+  const issuer=env.ACCESS_TEAM_DOMAIN.replace(/\/$/,"");
+  const now=Math.floor(Date.now()/1000),aud=Array.isArray(payload.aud)?payload.aud:[payload.aud];
+  if(payload.iss!==issuer||!aud.includes(env.ACCESS_AUD)||payload.type!=="app"||!Number.isFinite(payload.exp)||payload.exp<=now||Number.isFinite(payload.nbf)&&payload.nbf>now+30)throw fail(403,"身份令牌声明无效");
+  let keys;try{const response=await fetch(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error();keys=(await response.json()).keys;}catch{throw fail(503,"暂时无法核验 Cloudflare Access 签名");}
+  const jwk=Array.isArray(keys)&&keys.find(key=>key.kid===header.kid&&key.kty==="RSA");
+  if(!jwk)throw fail(403,"身份令牌签名密钥无效");
+  let valid=false;try{const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,b64url(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));}catch{}
+  if(!valid)throw fail(403,"身份令牌签名无效");
+  return payload;
+}
 export async function owner(req,env,ctx){
-  // Never trust a raw client-supplied identity header.
+  // The header is accepted only after cryptographic verification; raw identity headers are ignored.
   if(new URL(req.url).origin!==ORIGIN||!env.ADMIN_EMAIL||!env.GITHUB_TOKEN||!ctx?.access)throw fail(403,"管理台尚未授权，请启用 Cloudflare Access");
+  const payload=await verifyAccess(req,env);
   let identity;try{identity=await ctx.access.getIdentity();}catch{throw fail(403,"身份验证失败");}
-  if(typeof identity?.email!=="string"||identity.email.toLowerCase()!==env.ADMIN_EMAIL.trim().toLowerCase())throw fail(403,"仅允许指定管理员访问");
+  const expected=env.ADMIN_EMAIL.trim().toLowerCase();
+  if(typeof payload.email!=="string"||payload.email.toLowerCase()!==expected||typeof identity?.email!=="string"||identity.email.toLowerCase()!==expected||ctx.access.aud!==env.ACCESS_AUD)throw fail(403,"仅允许指定管理员访问");
 }
 async function github(env,path,method="GET",data){
   let response;
