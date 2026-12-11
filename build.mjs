@@ -191,7 +191,7 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
   '<p>这里统计页面浏览次数，同一人打开两页可以计两次。启用前的访问无法补录。'+(collector && new URL(collector).hostname.endsWith(".workers.dev")?'Cloudflare 在管理台休眠时仍可接收访问，保留最近 30 天的记录。':'当前采集依赖工作区运行。管理台「统计设置」可以连接 Cloudflare，启用休眠期间的后台采集。')+'</p></section>')+
   '<section id="papers-guide"><h3>从 Google Scholar 更新论文</h3><ol>'+
   '<li>在「工作台」点 <strong>同步与管理论文</strong>，再点 <strong>同步 Google Scholar 并发布</strong>。页面会显示匹配、新增、更新篇数。</li>'+
-  '<li>如遇 Google 人工验证，点击「打开我的 Google Scholar 主页」，选择要导出的论文并导出 CSV。回到管理台展开「Google 要求验证？从 Scholar CSV 导入」，选择文件并点「导入 CSV 并发布」。</li>'+
+  '<li>如遇 Google 人工验证，点击「打开我的 Google Scholar 主页」，选择要导出的论文并导出 CSV。回到管理台展开「Google 要求验证？从 Scholar CSV 导入」，选择文件并点「导入 CSV 并发布」。'+(cloudAdmin?'也可以粘贴包含表头的 CSV 内容。':'')+'</li>'+
   '<li>如需手动修改单篇论文，在搜索框输入标题或作者，展开对应条目编辑，再点「保存并发布」。</li></ol></section></section>';
 page("manage.html", "", "主页管理",
   '<section class="owner-gate" lang="zh-CN"><img src="assets/portrait.png" width="74" height="96" alt=""><p class="gate-name">'+html(profile.name)+' · '+html(profile.affiliation)+'</p>'+

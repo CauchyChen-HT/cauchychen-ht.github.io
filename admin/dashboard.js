@@ -76,5 +76,16 @@ function scholarControls(container){
   const label=node("label","在自己的作者页勾选论文，选择「导出 → CSV」，然后选择文件。");
   const file=node("input");file.type="file";file.accept=".csv,text/csv";label.append(file);
   fallback.append(label,button("导入 CSV 并发布",async()=>{if(!file.files.length){note("请先选择 CSV 文件。");return;}if(file.files[0].size>800000){note("CSV 文件过大。");return;}await action("scholar/import",{csv:await file.files[0].text()});}));
+  if(cloudMode){
+    const pasteLabel=node("label","也可以粘贴 CSV 内容（含表头）");
+    const pasted=node("textarea");
+    pasted.maxLength=800000;
+    pasted.spellcheck=false;
+    pasteLabel.append(pasted);
+    fallback.append(pasteLabel,button("导入粘贴的 CSV 并发布",async()=>{
+      if(!pasted.value.trim()){note("请先粘贴 CSV 内容。");return;}
+      await action("scholar/import",{csv:pasted.value});
+    }));
+  }
   box.append(fallback);container.append(box);
 }
