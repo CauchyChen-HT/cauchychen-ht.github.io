@@ -49,7 +49,7 @@ test("Google login verifies signed identity, binds the browser and restricts pro
   assert.equal(await verifyGoogleToken([head,payload,wrong].join("."),env,nonce),null);
   assert.equal((await req("/api/site",{headers:{"Cf-Access-Authenticated-User-Email":env.ADMIN_EMAIL}})).status,401);
   const callback = path => req(path,{headers:{Cookie:cookieValue(loginCookie)}});
-  assert.equal((await callback("/auth/callback?code=test-code&state=wrong")).headers.get("Location"),"/?login=denied");
+  assert.equal((await callback("/auth/callback?code=test-code&state=wrong")).headers.get("Location"),"/?login=denied&reason=callback");
   assert.equal(exchanges,0);
   const response=await callback(`/auth/callback?code=test-code&state=${state}`);
   assert.equal(response.headers.get("Location"),"/");

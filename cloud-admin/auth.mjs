@@ -107,27 +107,36 @@ export async function verifyGoogleToken(token, env, nonce) {
 
 export async function finishLogin(req, env, origin, headers) {
   const cleared = cookie(LOGIN_COOKIE, "", 0);
-  const failure = () => redirect("/?login=denied", headers, [cleared]);
+  const failure = reason => redirect(`/?login=denied&reason=${reason}`, headers, [cleared]);
+  let stage = "callback";
   try {
     const flow = await readSigned(req, env, LOGIN_COOKIE, "login");
     const { searchParams } = new URL(req.url);
     const code = searchParams.get("code");
-    if (!flow || !code || searchParams.get("state") !== flow.state || searchParams.has("error")) return failure();
+    if (searchParams.has("error")) return failure("google-declined");
+    if (!flow || !code || searchParams.get("state") !== flow.state) return failure("callback");
+    stage = "exchange";
     const response = await fetch(GOOGLE_TOKEN, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, grant_type: "authorization_code",
         redirect_uri: `${origin}/auth/callback`, code_verifier: flow.verifier
       })
     });
-    if (!response.ok) return failure();
+    if (!response.ok) {
+      const { error } = await response.json().catch(() => ({}));
+      return failure(["invalid_client", "invalid_grant", "unauthorized_client"].includes(error) ? error : "exchange");
+    }
     const { id_token } = await response.json();
+    stage = "identity";
     const identity = await verifyGoogleToken(id_token, env, flow.nonce);
-    if (!identity) return failure();
+    if (!identity) return failure("identity");
+    stage = "session";
     const signed = await sign(env, { ...identity, type: "session", aud: env.GOOGLE_CLIENT_ID, exp: now() + SESSION_TTL });
     return redirect("/", headers, [cleared, cookie(SESSION_COOKIE, signed, SESSION_TTL)]);
   } catch {
-    return failure();
+    return failure(stage);
   }
 }
 

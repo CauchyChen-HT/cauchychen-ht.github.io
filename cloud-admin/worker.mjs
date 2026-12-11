@@ -116,7 +116,17 @@ export default {async fetch(req,env){
     if(req.method==="GET"&&u.pathname==="/style.css"&&ui["/style.css"])return serveAsset(ui["/style.css"]);
     const identity=await session(req,env);
     if(!identity&&req.method==="GET"&&u.pathname==="/"&&ui["/login"]){
-      const message=u.searchParams.get("login")==="denied"?"登录未完成。请使用指定的 Google 管理员账号重试。":"";
+      const messages=new Map([
+        ["callback","本次登录请求已失效，请在同一浏览器标签页重新登录。"],
+        ["google-declined","Google 登录未完成。请重新选择管理员账号。"],
+        ["invalid_client","Google 未接受管理台的客户端凭据（invalid_client）。"],
+        ["invalid_grant","Google 未接受本次授权码（invalid_grant）。请重新登录。"],
+        ["unauthorized_client","Google 未授权此客户端完成登录（unauthorized_client）。"],
+        ["exchange","管理台暂时无法与 Google 交换登录凭据。"],
+        ["identity","管理台无法确认 Google 身份。请使用指定的管理员账号。"],
+        ["session","管理台暂时无法创建登录会话。"]
+      ]);
+      const message=u.searchParams.get("login")==="denied"?(messages.get(u.searchParams.get("reason"))??"登录未完成，请重试。"):"";
       return serveAsset({...ui["/login"],body:ui["/login"].body.replace("<!-- LOGIN_STATUS -->",message)});
     }
     if(!identity)throw fail(401,"请使用 Google 账号登录");
