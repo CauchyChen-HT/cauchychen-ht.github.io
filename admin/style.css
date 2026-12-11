@@ -18,6 +18,7 @@ header,main {max-width:1140px}header {padding-top:18px;padding-bottom:18px;borde
 .setup h2 {font-size:1.08rem;margin:0}.setup p {margin:.45rem 0 .7rem;font-size:.9rem}
 #login {max-width:400px;margin:9vh auto;padding:clamp(18px,4vw,35px);border-top-color:#245268}
 #login .owner {font-size:.82rem;color:#486576;margin:0}#login h1{margin:.4rem 0 1.6rem}
+#login .google-login {display:inline-block;border:1px solid transparent;border-radius:5px;padding:6px 13px;text-decoration:none}
 #signin button,.primary,#publish,.setup button {background:#1e4a61;color:white;border-color:#1e4a61}
 #signin button{width:100%;margin-top:.55rem;padding:.7rem}select{max-width:100%}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {outline:3px solid #ab673b;outline-offset:2px}

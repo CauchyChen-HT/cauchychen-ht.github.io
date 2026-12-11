@@ -68,7 +68,7 @@ test("Google login verifies signed identity, binds the browser and restricts pro
 test("packages the Chinese dashboard and accepts existing site data",async()=>{
   const assets=await loadAssets();
   assert.match(assets["/"].body,/lang="zh-CN" data-auth="google"/);
-  assert.match(assets["/login"].body,/action="\/auth\/login"/);
+  assert.match(assets["/login"].body,/href="\/auth\/login"/);
   for(const route of ["/app.js","/dashboard.js","/style.css"]){
     assert.ok(assets["/"].body.includes(`"${route}"`));
     assert.ok(assets[route].body.length>0);
