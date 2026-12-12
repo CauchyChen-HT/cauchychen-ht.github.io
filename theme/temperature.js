@@ -10,18 +10,19 @@ function temperature(u, v, time) {
 // Orthographic camera calibrated to match the static first frame exactly.
 // Rotate the horizontal basis in 3D, then tilt it about the screen's x axis.
 const defaultPitch = Math.asin(.418);
+const depthU=105/Math.sin(defaultPitch), depthV=141/Math.sin(defaultPitch);
+// Frame the longest diagonal at every azimuth to avoid zooming in and out
+// during a turn. The initial projection must still match the static poster.
+const diameter=Math.max(Math.hypot(334+257,depthU-depthV), Math.hypot(334-257,depthU+depthV));
 const clamp = (value,lo,hi) => Math.min(hi,Math.max(lo,value));
 function makeView(yaw=0, pitch=defaultPitch, zoom=1) {
   pitch=clamp(pitch,.17,1.33);
   zoom=clamp(zoom,.65,2);
   const c=Math.cos(yaw), s=Math.sin(yaw);
   const tilt=Math.sin(pitch), vertical=Math.cos(pitch)/Math.cos(defaultPitch);
-  const depthU=105/Math.sin(defaultPitch), depthV=141/Math.sin(defaultPitch);
   const dx=334*c-depthU*s, dy=-257*c-depthV*s;
   const du=(334*s+depthU*c)*tilt, dv=(-257*s+depthV*c)*tilt;
-  // Leave room for the base and axes even when looking down from above.
-  const scale=zoom*Math.min(1,594/(Math.abs(dx)+Math.abs(dy)),
-    212/((Math.abs(du)+Math.abs(dv))/2+88*vertical));
+  const scale=zoom*Math.min(1,213/(diameter*tilt/2+88*vertical));
   const xu=dx*scale, xv=dy*scale, yu=du*scale, yv=dv*scale, zScale=vertical*scale;
   function project(u,v,z=0) {
     return [324.5+xu*(u-.5)+xv*(v-.5),235+yu*(u-.5)+yv*(v-.5)-zScale*(z-88)];
@@ -56,11 +57,14 @@ function drawField(ctx, time, pulse=0, view=initialView) {
   ctx.clearRect(0,0,650,470);
   ctx.font='italic 19px Georgia,serif';ctx.fillStyle='#395d8a';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  // Label the two edges facing the viewer, independent of azimuth.
+  // Fade each axis as it passes edge-on before labeling the opposite edge.
+  const axisOpacity = width => Math.min(1,Math.abs(width)/(32*view.scale));
   function label(text,u,v,dx,dy) {
     const [x,y]=project(u,v);
     const size=Math.hypot(dx,dy);
+    ctx.globalAlpha=axisOpacity(dy);
     ctx.fillText(text,x+dx*22/size,y+dy*22/size);
+    ctx.globalAlpha=1;
   }
   const signU=xu<0?-1:1, signV=xv<0?-1:1;
   label('x',.5,xu>0?1:0,-yu*signU,xu*signU);
@@ -110,9 +114,11 @@ function drawField(ctx, time, pulse=0, view=initialView) {
   const [tx,ty]=project(xu>0?1:0,xv>0?1:0,85);
   const end=Math.max(34,ty-148*view.zScale);
   if (ty>end+20) {
+    ctx.globalAlpha=axisOpacity(Math.min(Math.abs(xu),Math.abs(xv)));
     line([[tx,ty],[tx,end],[tx-4,end+7]],'#698eb5',1);
     line([[tx,end],[tx+4,end+7]],'#698eb5',1);
     ctx.fillText('T',tx,end-16);
+    ctx.globalAlpha=1;
   }
   // Draw far cells before near cells. Along one screen ray the signs of
   // the changes in u and v are determined by the two horizontal coefficients.
@@ -236,11 +242,24 @@ function setupInteraction(field,requestDraw) {
     inspect();
   }
   let drag=null, skipClick=false, beforeClick=null;
+  const rotationRate=2*Math.PI/((Number(field.dataset.rotationPeriod)||90)*1000);
+  let resumeAt=-Infinity;
+  function holdRotation() {
+    resumeAt=performance.now()+3000;
+  }
+  function advanceRotation(last,now) {
+    if (drag || now<=resumeAt) return;
+    // Ease back in from the exact view the visitor left, with no catch-up.
+    const t=clamp((now-resumeAt)/700,0,1);
+    const delta=(now-Math.max(last,resumeAt))*rotationRate*t*t*(3-2*t);
+    view=makeView((view.yaw+delta)%(2*Math.PI),view.pitch,view.zoom);
+  }
   const tools=field.querySelector('.view-tools');
   const minus=tools.querySelector('.zoom-out');
   const plus=tools.querySelector('.zoom-in');
   const resetView=tools.querySelector('.reset-view');
   function changeView(next) {
+    holdRotation();
     view=next;
     field.classList.toggle('adjusted',view!==initialView);
     minus.disabled=view.zoom<=.65;
@@ -290,6 +309,7 @@ function setupInteraction(field,requestDraw) {
   });
   function endDrag(event) {
     if (!drag || event.pointerId!==drag.id) return;
+    if (skipClick) holdRotation();
     drag=null;
     field.classList.remove('rotating');
     inspect();
@@ -349,6 +369,7 @@ function setupInteraction(field,requestDraw) {
   inspect();
   return {
     get view() {return view;},
+    advanceRotation,
     update(t,p) {
       time=t; pulse=p;
       if (pointer || pinned || point) inspect();
@@ -369,6 +390,7 @@ function setupInteraction(field,requestDraw) {
   const reset = controls.querySelector('.rewind');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const speed = Number(field.dataset.speed) || 1;
+  const autoRotate = field.dataset.autoRotate==='true';
   let viewFrame=0;
   const interaction=setupInteraction(field,()=>{
     if (!viewFrame) viewFrame=requestAnimationFrame(render);
@@ -398,6 +420,8 @@ function setupInteraction(field,requestDraw) {
   function tick(now) {
     if (last===null) last=now;
     if (now-last >= 1000/24 - 1) {
+      // Camera speed uses real time, independent of the diffusion cycle.
+      if (autoRotate && !motion.matches) interaction.advanceRotation(last,now);
       elapsed=(elapsed + (now-last)*speed) % cycle;
       last=now;
       render();

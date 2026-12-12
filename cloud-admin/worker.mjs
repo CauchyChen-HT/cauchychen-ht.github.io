@@ -70,6 +70,8 @@ export function validateDocuments(d,previous,paths){
   valid(p.profile.discipline===undefined||text(p.profile.discipline),"学科方向须为文本");
   valid(p.heatAutoplay===undefined||typeof p.heatAutoplay==="boolean","热扩散模型自动播放设置须为布尔值");
   valid(p.heatSpeed===undefined||[0.5,0.75,1,1.25,1.5,2].includes(p.heatSpeed),"热扩散模型播放速度无效，请选择列表中的倍速");
+  valid(p.heatAutoRotate===undefined||typeof p.heatAutoRotate==="boolean","热扩散模型自动旋转设置须为布尔值");
+  valid(p.heatRotationPeriod===undefined||[120,90,60,45,30].includes(p.heatRotationPeriod),"热扩散模型旋转速度无效，请选择列表中的每圈用时");
   valid(p.collectorUrl===COLLECTOR&&p.collectorUrl===previous.portfolio.collectorUrl,"现有 Cloudflare 采集地址不可在编辑器中变更");
   valid(p.adminWorkspace===previous.portfolio.adminWorkspace,"不可通过资料编辑更改旧工作区绑定");
   valid(Array.isArray(p.topics)&&Array.isArray(p.papers)&&p.topics.length<=100&&p.papers.length<=1000);

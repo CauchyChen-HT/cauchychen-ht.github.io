@@ -135,6 +135,25 @@ test("accepts the six numeric heat speeds with or without autoplay and supports 
   }
 });
 
+test("rotation is optional and independent of playback, with five supported periods",()=>{
+  assert.doesNotThrow(()=>validateHomepage({heatAutoplay:true,heatSpeed:1}));
+  for(const heatAutoRotate of [true,false]){
+    assert.doesNotThrow(()=>validateHomepage({heatAutoRotate}));
+    for(const heatRotationPeriod of [120,90,60,45,30]){
+      assert.doesNotThrow(()=>validateHomepage({heatRotationPeriod}));
+      for(const heatAutoplay of [true,false]){
+        assert.doesNotThrow(()=>validateHomepage({heatAutoplay,heatSpeed:2,heatAutoRotate,heatRotationPeriod}));
+      }
+    }
+  }
+  for(const heatAutoRotate of [0,1,null,"true","false",[],{}]){
+    assert.throws(()=>validateHomepage({heatAutoRotate}),{status:422,message:/自动旋转/});
+  }
+  for(const heatRotationPeriod of [0,-30,1,29,60.5,180,null,true,false,"90","90 秒/圈",[],[90],{}]){
+    assert.throws(()=>validateHomepage({heatAutoRotate:false,heatRotationPeriod}),{status:422,message:/旋转速度/});
+  }
+});
+
 test("allows automatic, hidden or up to three distinct existing featured papers",()=>{
   for(const featured of ["auto",[],["b"],["c","b","a"]]){
     assert.doesNotThrow(()=>validateHomepage({featured}));

@@ -59,24 +59,38 @@ function homeSettings(container){
   const site=docs.portfolio,p=site.profile;
   const editor=block("div","home-editor"),profile=block("section","panel",node("h2","姓名与简介"));
   const preview=block("aside","panel preview"),settings=block("section","panel");
-  const autoplay=node("input"),state=node("span");
-  autoplay.type="checkbox";autoplay.id="heat-autoplay";autoplay.checked=site.heatAutoplay!==false;
-  autoplay.setAttribute("role","switch");
-  autoplay.setAttribute("aria-describedby","heat-autoplay-help");
-  state.setAttribute("aria-hidden","true");
-  const toggle=block("label","heat-toggle",node("strong","自动播放热扩散模型"),state,autoplay);
-  const help=node("small","开启后，首页模型会自动循环播放。关闭后，访客需点击播放。若访客在系统中启用了「减少动态效果」，模型默认静止。修改后请点击「保存并发布」。");
-  help.id="heat-autoplay-help";
-  autoplay.onchange=()=>{site.heatAutoplay=autoplay.checked;setDirty();refresh();};
-  const playback=block("section","panel heat-setting",toggle,help);
-  const speedOptions=[0.5,0.75,1,1.25,1.5,2].map(rate=>[String(rate),rate+"×"]);
-  const speed=choice(playback,"播放速度",speedOptions,String(site.heatSpeed??1),value=>{
-    site.heatSpeed=Number(value);refresh();
-  });
-  speed.id="heat-speed";
-  const speedHelp=node("small","自动和手动播放均使用此速度。1× 为原速。");
-  speedHelp.id="heat-speed-help";speed.setAttribute("aria-describedby",speedHelp.id);
-  playback.append(speedHelp);
+  const playback=block("section","panel heat-setting");
+  function heatToggle(id,key,title,description){
+    const input=node("input"),state=node("span"),help=node("small",description);
+    input.type="checkbox";input.id=id;input.checked=site[key]!==false;
+    input.setAttribute("role","switch");
+    help.id=id+"-help";input.setAttribute("aria-describedby",help.id);
+    state.setAttribute("aria-hidden","true");
+    function updateState(){state.textContent=input.checked?"已开启":"已关闭";}
+    updateState();
+    input.onchange=()=>{site[key]=input.checked;updateState();setDirty();refresh();};
+    playback.append(block("label","heat-toggle",node("strong",title),state,input),help);
+    return input;
+  }
+  function heatRate(id,key,title,rates,unit,fallback,description){
+    const options=rates.map(rate=>[String(rate),rate+unit]);
+    const select=choice(playback,title,options,String(site[key]??fallback),value=>{
+      site[key]=Number(value);refresh();
+    });
+    select.id=id;select.setAttribute("aria-label",title);
+    const help=node("small",description);
+    help.id=id+"-help";select.setAttribute("aria-describedby",help.id);
+    playback.append(help);
+    return select;
+  }
+  const autoplay=heatToggle("heat-autoplay","heatAutoplay","自动播放热扩散模型",
+    "开启后，首页模型会自动循环播放。关闭后，访客可点击播放。系统启用「减少动态效果」时，模型默认静止。");
+  const speed=heatRate("heat-speed","heatSpeed","播放速度",[0.5,0.75,1,1.25,1.5,2],"×",1,
+    "自动和手动播放均使用此速度。1× 为原速。");
+  const rotate=heatToggle("heat-auto-rotate","heatAutoRotate","自动旋转",
+    "模型播放时自动旋转。拖动时暂停旋转，松开 3 秒后继续。系统启用「减少动态效果」时，模型不会自动旋转。");
+  const period=heatRate("heat-rotation-period","heatRotationPeriod","旋转速度",[120,90,60,45,30]," 秒/圈",90,
+    "每圈用时越短，转得越快。播放倍速不影响旋转速度。");
   const avatar=artImage("scholar-cat.jpg","主页头像");
   const topics=block("div","mini-topics");
   for(const t of site.topics.filter(onHome)){
@@ -86,7 +100,6 @@ function homeSettings(container){
     topics.append(row);
   }
   function refresh(){
-    state.textContent=autoplay.checked?"已开启":"已关闭";
     const papers=selectedPapers();
     const identity=block("div","mini-name",node("strong",[p.name,p.chineseName??defaultProfile.chineseName].join(" ")),
       node("span",p.role),node("small",[p.affiliation,p.location].filter(Boolean).join(" · ")));
@@ -98,7 +111,8 @@ function homeSettings(container){
     preview.replaceChildren(node("h2","首页简略预览"),node("small",p.discipline??defaultProfile.discipline),identity);
     if(p.avatar)preview.append(node("small",validAvatar(p.avatar)?"预览不加载外部头像。":"头像地址须以 https:// 开头，且不能包含账号和密码。"));
     preview.append(node("p",p.intro),block("div","mini-playback",node("strong","热扩散模型"),
-      node("span",(autoplay.checked?"自动循环播放":"点击播放")+" · "+speed.value+"×")));
+      block("div","mini-motion",node("span",(autoplay.checked?"自动循环播放":"点击播放")+" · "+speed.value+"×"),
+        node("span",rotate.checked?"自动旋转 · "+period.value+" 秒/圈":"自动旋转已关闭"))));
     if(topics.childElementCount)preview.append(node("h3","研究方向"),topics);
     if(papers.length)preview.append(node("h3","精选论文"),...papers.map(a=>node("p",a.year+" · "+a.title)));
     if(p.background)preview.append(node("h3","个人介绍"),node("p",p.background));
