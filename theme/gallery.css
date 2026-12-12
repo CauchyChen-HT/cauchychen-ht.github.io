@@ -1,0 +1,37 @@
+html:has(.gallery[open]) { overflow:hidden; }
+.gallery {
+  width:min(96vw,1300px); height:92vh; height:92dvh; padding:0;
+  max-width:none; max-height:none; border:0; border-radius:16px;
+  background:white; color:var(--ink); box-shadow:0 20px 80px #081e4145;
+}
+.gallery[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; }
+.gallery::backdrop { background:rgb(10 26 50 / .68); }
+.gallery-bar {
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  background:var(--ice); padding:8px 16px; font-size:.94rem;
+}
+.gallery-bar:first-child { border-bottom:1px solid var(--line); }
+.gallery-bar:last-child { border-top:1px solid var(--line); }
+.gallery-bar a { margin-left:auto; display:flex; align-items:center; gap:5px; padding:8px; text-decoration:none; }
+.gallery-bar a:hover { text-decoration:underline; }
+.gallery-bar a svg { width:16px; }
+.gallery-bar button {
+  display:grid; place-items:center; min-width:44px; min-height:44px;
+  border:1px solid var(--line); border-radius:9px; color:var(--blue); background:white;
+  font-weight:550; font-variant-numeric:tabular-nums;
+}
+.gallery-bar .gallery-fit { min-width:66px; }
+.gallery-bar:last-child button:first-child { margin-right:auto; }
+.gallery-bar:last-child button:last-child { margin-left:auto; }
+.gallery-bar button:disabled { color:#98a9bd; cursor:default; }
+.gallery-bar button:enabled:hover { background:#e2efff; border-color:#a4c8ed; }
+.gallery-stage { overflow:auto; display:flex; overscroll-behavior:contain; }
+.gallery-stage:focus-visible { outline-offset:-3px; }
+.gallery-stage img { margin:auto; flex:none; max-width:none; }
+.gallery p { max-height:16vh; overflow:auto; text-align:center; padding:10px 20px; font-size:.95rem; line-height:1.45; color:var(--muted); }
+@media (max-width:600px) {
+  .gallery { width:100%; height:100vh; height:100dvh; border-radius:0; }
+  .gallery-bar { font-size:.84rem; padding:6px 8px; gap:3px; }
+  .gallery-bar:last-child { padding-bottom:max(6px,env(safe-area-inset-bottom)); }
+  .gallery p { font-size:.86rem; padding:8px 14px; }
+}

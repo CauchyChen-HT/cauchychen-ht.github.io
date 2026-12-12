@@ -1,32 +1,19 @@
 # Ke Chen 学术主页
 
-公开站点 https://cauchychen-ht.github.io/ 。主页、研究方向、论文、经历和专利均由静态 HTML 提供。肖像取自作者简历 PDF，论文配图来自各期刊原文，详情页保留图源。
+[公开主页](https://cauchychen-ht.github.io/) · [中文管理入口及图文说明](https://cauchychen-ht.github.io/manage.html)
 
-## 从任何设备登录管理台
+## 自己更新内容
 
-在浏览器打开 https://cauchychen-ht.github.io/manage.html ，进入自己的 GitHub Codespace，使用 CauchyChen-HT 登录 GitHub 并输入管理员密码。4181 是管理端口，保持 Private。运行环境、管理程序和发布凭据由 GitHub 提供。进入后选择栏目、编辑内容，再按“保存并发布”。手机和电脑共用同一份仓库数据。
+1. 在「Manage site」打开云端管理台，用指定的 Google 账号登录。
+2. 在「首页设置」编辑中英文姓名、身份、单位、学科、所在地、研究简介和个人介绍。右侧为简略预览，手机上向下滑动查看。默认头像是作者 [Google Scholar](https://scholar.google.com/citations?user=SvKGi4IAAAAJ&hl=en) 的魔法猫咪。可从手机或电脑选择不超过 12 MB 的 JPG、PNG、WebP，浏览器会居中裁成正方形并压缩。也可填公开 HTTPS 地址。「恢复魔法猫咪」会撤下自定义头像。保存后头像和资料均公开，更换头像不会清除 Git 历史。
+3. 「首页设置」下方可自动展示按年份排序的前三篇第一作者论文，也可手动选择、调序。全部留空可隐藏此栏。「个人资料」可改联系方式与学术链接。
+4. 「研究方向」可调整顺序、更改首页插图、简介和研究页配图。首页是否展示可以单独设置，研究页会保留全部方向。论文的分类决定研究页的关联列表。删除方向会将原属该方向的论文移到「待归类」。
+5. 「论文」可编辑记录。先发布其他未保存的修改，再点击「同步 Google Scholar 并发布」，或从自己的 Scholar 资料页导出 CSV 后上传或粘贴。同步和导入按钮会直接发布。列表按 Scholar 年份分组，引用和 BibTeX 优先使用卷期年份。
+6. 「经历与获奖」「专利」可增删和调整顺序。可跨栏目编辑，最后统一点「保存并发布」。收到提交编号后等待 Pages 完成构建，再打开公开站核对。「放弃修改」会重新读取最新版本，丢弃全部未发布的修改。若提示版本冲突，请先备份草稿，再重新加载最新资料。
 
-密码的加盐校验值存放在此账号的 Codespaces secret HOMEPAGE_ADMIN_VERIFIER 中，仅授权主页仓库。GitHub 在运行时提供 GITHUB_TOKEN，后台核验账号身份和仓库权限。工作区休眠后可从相同入口恢复。若删除工作区，已发布的内容和密码配置仍在 GitHub，工作区内的统计数据库会随之删除。
+## 发布与维护
 
-
-## 访问统计
-
-云端管理台与统计服务一同启动。公开主页尚未启用统计。独立的 4182 端口仅接收 POST /visit，默认只监听 127.0.0.1。需要记录公网访问时，在持续在线的机器上运行服务，将 HTTPS 域名的 /visit 反向代理到 127.0.0.1:4182/visit，然后在管理台“统计设置”填写完整 HTTPS 地址并发布。暂未设置地址时，公开主页不会发送统计请求。代理应关闭访问日志，以避免额外记录来源地址。
-
-管理台按 UTC 日期和网页汇总最近 30 天浏览量；同一人多次打开会重复计数。不会记录 IP、个人身份、查询参数或 Cookie。浏览器开启 Do Not Track 或 Global Privacy Control 时跳过。云端统计数据库位于工作区的 Git 私有元数据目录，不会提交到 GitHub。可通过 STATS_DIR 更改数据库目录，COLLECTOR_PORT 更改采集端口。要查看所收集的数据，请在保存该数据库的机器上打开管理台。
-
-## 网站源码
-
-data/portfolio.json 保存基本资料、研究方向和论文；data/experience.json 保存履历与奖项；data/patents.json 保存公开专利申请。论文按 Google Scholar 年份归类，卷期年份不同时加注。theme/ 保存样式、脚本和肖像，figures/ 保存本地期刊原图。运行 node build.mjs 可在 public/ 生成全站。GitHub Pages 工作流位于 .github/workflows/pages.yml。已部署静态页也保留在仓库根目录，便于从 main 发布。
-
-## Google Scholar 与访问统计
-
-在私有管理台「论文」中点击「同步 Google Scholar 并发布」。管理台读取 Ke Chen 的作者页，核对论文并提交源码和静态页面。Google 要求人工验证时，可在作者页全选论文，选择「导出 → CSV」，然后在同一界面导入并发布。已有 DOI、完整作者和论文原图会保留。新论文可在发布后补充分类和原图。
-
-访问统计默认关闭。在同一 Codespace 的 Ports 中转发 4182 并仅把此端口设置为 Public。管理端口 4181 保持 Private。在「统计设置」中点击「检测并使用当前云端采集地址」，再发布。查看最近 7 天或 30 天的每日浏览量和热门页面。仅保留最近 30 天的按日、按路径汇总，时区为 UTC。Codespace 休眠时停止采集；删除工作区也会删除其中的历史统计。自托管采集时，应让管理服务读取同一份数据库。
-
-首次使用新版时，在托管入口选择创建新版工作区，之后继续使用同一个工作区。新版本在后续启动时会尝试快进更新干净的 main 分支。
-
-### 私有管理入口
-
-从公开网站页脚进入「Manage site」，首次点击「启用新版管理台」，用仓库所有者的 GitHub 账号确认创建。服务会自动启动。登录时勾选「设为我的常用管理台」，系统将该工作区的名称写回仓库。部署后，同一个入口在其他设备上也能直达此私有管理台。工作区休眠时展开入口页的恢复选项。管理台的密码、会话和访问记录始终由私有服务处理。
+- 公开内容存放在 `data/portfolio.json`、`data/experience.json`、`data/patents.json`。网页模板在 `build.mjs`，样式、脚本和插图在 `theme/`，期刊原图在 `figures/`。首页的温度场是高斯温度分布的二维扩散演示，三张研究插图是示意图。
+- 运行 `node build.mjs` 后由 `node preview.mjs` 预览 `public/`。GitHub Pages 使用 `.github/workflows/pages.yml` 发布该目录，请勿改回从 main 根目录直接发布。仓库根目录的旧 HTML 是历史副本。
+- 修改管理程序后运行 `node --test cloud-admin/worker.test.mjs admin/scholar.test.mjs collector/worker.test.mjs`，再从 GitHub Actions 的 Deploy Cloudflare admin 工作流手动部署 main。日常编辑资料无需重部署 Worker。部署会更新会话签名密钥，需重新登录。
+- 统计采集 Worker 和原 D1 数据库独立运行。管理台只读查询最近 7 或 30 天的数据，按 UTC 分组。数据范围见[访问说明](https://cauchychen-ht.github.io/privacy.html)。旧 Codespaces SQLite 记录不在 D1 统计中。

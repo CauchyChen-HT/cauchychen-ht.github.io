@@ -7,7 +7,7 @@ export const COLLECTOR="https://ke-chen-visits-3d9141e8e106.chencauchy0.workers.
 const rest="/repos/"+REPO;
 const names=["portfolio","experience","patents"];
 const fail=(status,message)=>Object.assign(new Error(message),{status});
-const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
+const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://cauchychen-ht.github.io; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"};
 const json=(value,status=200)=>Response.json(value,{status,headers});
 function encode(text){
   const bytes=new TextEncoder().encode(text);let out="";
@@ -45,11 +45,29 @@ const valid=(ok,message="资料结构不完整")=>{if(!ok)throw fail(422,message
 const text=(value,required=false)=>typeof value==="string"&&(!required||value.trim().length>0);
 const obj=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 function https(value){try{return text(value)&&new URL(value).protocol==="https:";}catch{return false;}}
+function profileURL(value){
+  if(value===undefined||value==="")return true;
+  if(!text(value)||!/^https:\/\/[^/?#@\\]+(?:[/?#]|$)/i.test(value)||/[\s\\\x00-\x1f\x7f]/.test(value))return false;
+  try{
+    const target=new URL(value);
+    return target.protocol==="https:"&&!!target.hostname&&!target.username&&!target.password;
+  }catch{return false;}
+}
 export function validateDocuments(d,previous,paths){
   valid(obj(d)&&obj(d.portfolio)&&Array.isArray(d.experience)&&Array.isArray(d.patents));
   const p=d.portfolio;
   valid(obj(p.profile)&&text(p.profile.name,true)&&https(p.profile.scholar));
   for(const k of ["role","affiliation","location","intro","email","background","orcid"])valid(text(p.profile[k]),"个人资料缺少字段："+k);
+  if(p.avatarJpeg!==undefined){
+    valid(!p.profile.avatar && text(p.avatarJpeg) && p.avatarJpeg.length<=180000 && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(p.avatarJpeg),"头像须为单张压缩的 JPEG 图片");
+    let image;
+    try{image=atob(p.avatarJpeg);}catch{throw fail(422,"头像内容无效");}
+    valid(image.length>=100 && image.endsWith("\xff\xd9"),"头像文件不完整");
+  }
+  valid(profileURL(p.profile.github),"GitHub 链接须为不含账号密码的完整 HTTPS 地址");
+  valid(profileURL(p.profile.avatar),"头像链接须为不含账号密码的完整 HTTPS 地址");
+  valid(p.profile.chineseName===undefined||text(p.profile.chineseName),"中文姓名须为文本");
+  valid(p.profile.discipline===undefined||text(p.profile.discipline),"学科方向须为文本");
   valid(p.collectorUrl===COLLECTOR&&p.collectorUrl===previous.portfolio.collectorUrl,"现有 Cloudflare 采集地址不可在编辑器中变更");
   valid(p.adminWorkspace===previous.portfolio.adminWorkspace,"不可通过资料编辑更改旧工作区绑定");
   valid(Array.isArray(p.topics)&&Array.isArray(p.papers)&&p.topics.length<=100&&p.papers.length<=1000);
@@ -65,6 +83,8 @@ export function validateDocuments(d,previous,paths){
   }
   for(const t of p.topics){
     valid(obj(t)&&text(t.id,true)&&/^[a-z0-9-]+$/.test(t.id)&&!topics.has(t.id)&&t.id!=="unassigned"&&text(t.name,true),"研究方向 ID 或名称无效");
+    valid(t.art===undefined||["boiling","exchanger","lattice","none"].includes(t.art),"研究方向插图选项无效");
+    valid(t.home===undefined||t.home==="yes"||t.home==="no","研究方向首页显示选项无效");
     topics.add(t.id);figures(t.figures??[]);
   }
   for(const item of p.papers){
@@ -72,6 +92,11 @@ export function validateDocuments(d,previous,paths){
     valid(item.topic==="unassigned"||topics.has(item.topic),"论文研究方向不存在");
     valid(https(item.source||"https://doi.org/"+item.doi)&&(item.source||text(item.doi,true)),"论文链接或 DOI 无效");
     ids.add(item.id);figures(item.figures);
+  }
+  if(p.featured!==undefined&&p.featured!=="auto"){
+    valid(Array.isArray(p.featured)&&p.featured.length<=3,"首页代表作请选择自动模式或最多三篇论文");
+    valid(new Set(p.featured).size===p.featured.length,"首页代表作不可重复");
+    for(const id of p.featured)valid(ids.has(id),"首页代表作含不存在的论文");
   }
   for(const section of d.experience){valid(obj(section)&&text(section.heading,true)&&Array.isArray(section.items),"经历栏目结构不完整");for(const item of section.items)valid(obj(item)&&text(item.title,true),"经历条目缺少标题");}
   for(const item of d.patents)valid(obj(item)&&text(item.title,true)&&text(item.inventors,true)&&https(item.url),"专利条目缺少标题、发明人或 HTTPS 链接");

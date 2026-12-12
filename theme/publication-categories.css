@@ -1,28 +1,48 @@
-.publication-categories {
-  display: flex; gap: .35rem; align-items: center; margin: 0;
-  position: sticky; top: 0; z-index: 2; padding: .72rem 0;
-  background: var(--paper); border-bottom: 1px solid var(--line);
+.publication-categories { display:flex; align-items:stretch; gap:32px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; background:white; }
+.publication-categories a { color:#516682; padding:18px 0 16px; font-size:1.05rem; font-weight:550; border-bottom:3px solid transparent; }
+.publication-categories a[aria-current], .publication-categories a:hover { border-color:var(--blue); color:var(--blue); }
+.publication-type, .year-group { scroll-margin-top:72px; }
+.tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding-block:30px; }
+.contents { gap:.7rem; }
+.contents a { color:#294e79; background:#eff5fc; padding:.42em 1em; border-radius:7px; }
+.filter { width:min(100%,350px); display:flex; align-items:center; gap:10px; flex-wrap:wrap; position:relative; max-width:100%; }
+.filter label { position:absolute; left:.9em; color:#627892; top:10px; }
+.filter input { padding:10px 12px 10px 43px; width:100%; border-radius:9px; border:1px solid #c5d4e4; background:white; font-size:.96rem; }
+.filter input::placeholder { color:#667990; }
+.filter p { color:var(--muted); font-size:.95rem; }
+.filter p:empty { display:none; }
+.year-group { display:grid; grid-template-columns:minmax(82px, .135fr) 1fr; gap:clamp(16px,3vw,50px); }
+.year-group + .year-group { margin-top:30px; }
+.year-group h3 { border-top:2px solid var(--blue); font:400 clamp(1.9rem,3vw,2.6rem)/1.15 var(--serif); color:var(--blue); padding-top:20px; letter-spacing:-.03em; }
+.record { padding-block:24px; border-top:1px solid var(--line); }
+.record:has(.thumb) { display:grid; grid-template-columns:clamp(135px,14vw,190px) minmax(0,1fr); align-items:center; gap:clamp(18px,2.3vw,32px); }
+.record .thumb { display:grid; place-items:center; border:1px solid var(--line); border-radius:10px; padding:9px; aspect-ratio:1.55; overflow:hidden; }
+.record .thumb img { width:100%; height:100%; max-height:112px; object-fit:contain; }
+.record h4, .patent-entry h3 { font-size:clamp(1.1rem,1.48vw,1.3rem); letter-spacing:-.015em; line-height:1.4; }
+.record h4 a, .patent-entry h3 a { color:var(--ink); text-decoration:none; }
+.record h4 a:hover, .patent-entry h3 a:hover { color:var(--blue); text-decoration:underline; }
+.authors { color:#3b5069; margin-top:.55em; }
+.patent-entry { margin-top:24px; padding:clamp(20px,2.6vw,32px); background:linear-gradient(112deg,#fff,#f5faff); border-radius:14px; border:1px solid var(--line); }
+.patent-entry h3 a::after { content:' ↗'; color:var(--blue); white-space:nowrap; }
+.patent-entry [lang] { color:var(--muted); }
+.patent-meta { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin:18px 0 0; padding-top:16px; border-top:1px solid var(--line); font-size:.95rem; }
+.patent-meta dt { color:var(--muted); font-size:.85rem; }
+.patent-meta dd { margin:2px 0 0; font-weight:500; }
+@media (max-width:780px) {
+  .year-group { grid-template-columns:1fr; gap:8px; }
+  .year-group h3 { border:0; padding-top:0; }
+  .record { padding-block:20px; }
+  .filter { width:100%; }
+  .tools { padding:22px 0; }
+  .contents a { padding:.38em .75em; }
+  .filter input { width:100%; }
+  .patent-meta { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .publication-categories a { font-size:1rem; }
 }
-.publication-categories a {
-  padding: .38rem .95rem; border: 1px solid transparent; border-radius: .2rem;
-  color: var(--link); text-decoration: none; font-weight: 600;
-}
-.publication-categories a:hover { text-decoration: underline; }
-.publication-categories a[aria-current] { background: #214d49; color: #fff; }
-.publication-type { scroll-margin-top: 4.5rem; padding-top: 1.7rem; }
-.publication-type[hidden] { display: none; }
-.publication-type > h2 { font: 400 clamp(1.9rem,3.3vw,2.65rem)/1.22 var(--serif); }
-.publication-type .year-group { scroll-margin-top: 4.5rem; }
-.publication-type .year-group > h3 {
-  border-top: 2px solid var(--current); padding-top: .38em;
-  color: #875738; font: 400 clamp(1.8rem,3vw,2.6rem)/1.15 var(--serif);
-}
-.publication-type .record h4 {
-  margin: 0; font: 400 clamp(1.2rem,1.85vw,1.58rem)/1.33 var(--serif);
-}
-.publication-type .record h4 a { text-decoration: none; color: var(--ink); }
-.publication-type .record h4 a:hover { text-decoration: underline; }
-#patents .patent-entry { margin-block: 1.15rem; }
-@media (max-width:700px) {
-  .publication-type .year-group > h3 { border: 0; }
+@media (max-width:560px) {
+  .record:has(.thumb) { grid-template-columns:1fr; gap:14px; }
+  .record .thumb { width:min(100%,238px); max-height:134px; }
+  .record .thumb img { max-height:110px; }
+  .authors,.citation { font-size:.93rem; }
+  .patent-meta { gap:12px; font-size:.85rem; }
 }

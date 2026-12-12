@@ -1,14 +1,19 @@
-body {background:#f3f6f7}.owner-gate {box-sizing:border-box;max-width:530px;margin:clamp(2.2rem,8vh,6rem) auto;padding:clamp(25px,5vw,48px);background:#fff;border:1px solid #d4dfe3;border-top:4px solid #28566c;box-shadow:0 10px 36px rgba(25,52,68,.06);font:1rem/1.75 system-ui,sans-serif;color:#1d3542}
-.owner-gate img {width:54px;height:auto;float:right;margin-left:1rem}.gate-name {font-size:.83rem;letter-spacing:.06em;color:#496371;margin:0}.owner-gate h1 {font:650 clamp(1.65rem,4vw,2.25rem)/1.3 system-ui,sans-serif;letter-spacing:-.04em;margin:.35rem 0 1.1rem}
-.owner-gate .gate-primary {display:block;margin:1.5rem 0 1rem;padding:.75rem 1.5rem;background:#19465a;color:white;text-align:center;border-radius:5px;font-weight:650;text-decoration:none}.gate-primary:hover {background:#24596f}.gate-hint,.owner-gate details {font-size:.88rem;color:#536875}.owner-gate details {border-top:1px solid #d8e1e5;padding-top:.9rem;margin-top:1.4rem}.owner-gate summary {cursor:pointer}.owner-gate details p {margin:.6rem 0 0}
-
-.owner-gate {margin-bottom:1.8rem}
-.owner-guide {max-width:740px;background:white;border:1px solid #d4dfe3;margin:0 auto clamp(2rem,5vw,4rem);padding:clamp(20px,4vw,42px);font:1rem/1.75 system-ui,sans-serif;color:#253f48}
-.owner-guide h2,.owner-guide h3 {font-family:inherit;font-weight:650;letter-spacing:0}
-.owner-guide h2 {font-size:1.55rem}
-.owner-guide h3 {font-size:1.16rem}
-.owner-guide nav {gap:.4rem 1rem;margin:.85rem 0 1.5rem;font-size:.9rem}
-.owner-guide section {border-top:1px solid #dce3e4;padding:1.1rem 0;scroll-margin-top:16px}
-.owner-guide ol {margin:.7rem 0;padding-left:1.55rem}
-.owner-guide li {padding-left:.17rem;margin:.45rem 0}
-.owner-guide p {font-size:.91rem;margin:.55rem 0;color:#4b6067}
+body { background:var(--ice); }
+.owner-gate, .owner-guide { max-width:790px; margin:var(--space) auto; background:white; border:1px solid var(--line); border-radius:18px; padding:clamp(22px,4vw,45px); }
+.owner-gate { margin-bottom:1.5rem; border-top:3px solid var(--blue); background:var(--wash); box-shadow:0 6px 22px #17386009; }
+.owner-gate img { width:clamp(64px,8vw,92px); aspect-ratio:1; object-fit:cover; border-radius:50%; border:1px solid var(--line); float:right; margin:0 0 12px 18px; }
+.gate-name { font-weight:600; letter-spacing:.07em; color:var(--blue); }
+.owner-gate h1, .owner-guide :is(h2,h3) { font-family:var(--sans); font-weight:600; letter-spacing:0; }
+.owner-gate h1 { font-size:clamp(1.34rem,3.8vw,2rem); margin:12px 0 18px; }
+.owner-gate p:not(.gate-name), .owner-guide :is(p,li) { color:var(--muted); }
+.gate-primary { display:block; clear:both; margin:24px 0 12px; padding:13px 16px; text-align:center; color:white; background:var(--blue); border-radius:9px; font-weight:600; text-decoration:none; }
+.gate-primary:hover { background:var(--deep); color:white; }
+.gate-hint, .guide-shortcut { display:block; font-size:.9rem; text-align:center; margin-top:10px; }
+.owner-guide { margin-top:0; line-height:1.85; }
+.owner-guide h2 { font-size:1.5rem; }
+.owner-guide nav { gap:.5rem 1.3rem; margin:1rem 0 1.5rem; }
+.owner-guide section { padding:1.4rem 0; border-top:1px solid var(--line); scroll-margin-top:24px; }
+.owner-guide ol { padding-left:1.4rem; }
+.owner-guide p, .owner-guide li { margin:.65rem 0; }
+.owner-guide li::marker { color:var(--blue); font-weight:600; }
+.owner-guide a:hover { text-decoration:underline; }

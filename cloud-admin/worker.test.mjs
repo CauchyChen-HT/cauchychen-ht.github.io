@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile,readdir} from "node:fs/promises";
-import worker,{ORIGIN,validateDocuments} from "./worker.mjs";
+import worker,{COLLECTOR,ORIGIN,validateDocuments} from "./worker.mjs";
 import {verifyGoogleToken} from "./auth.mjs";
 import {loadAssets} from "./assets.mjs";
 
@@ -56,7 +56,10 @@ test("Google login verifies signed identity, binds the browser and restricts pro
   const signedCookie=response.headers.getSetCookie().find(value=>value.startsWith("__Host-ke-session="));
   assert.ok(signedCookie);
   const sessionHeader={Cookie:cookieValue(signedCookie)};
-  assert.equal((await req("/api/ready",{headers:sessionHeader})).status,200);
+  const ready=await req("/api/ready",{headers:sessionHeader});
+  assert.equal(ready.status,200);
+  const policy=ready.headers.get("Content-Security-Policy").split(";").map(d=>d.trim());
+  assert.deepEqual(policy.filter(d=>d.startsWith("img-src ")),["img-src 'self' data: https://cauchychen-ht.github.io"]);
   assert.equal((await req("/api/ready",{headers:{Cookie:sessionHeader.Cookie+"X"}})).status,401);
   assert.equal((await req("/api/logout",{method:"POST",headers:{...sessionHeader,Origin:"https://other.example","Content-Type":"application/json"}})).status,403);
   const logout=await req("/api/logout",{method:"POST",headers:{...sessionHeader,Origin:ORIGIN,"Content-Type":"application/json"},body:"{}"});
@@ -77,4 +80,65 @@ test("packages the Chinese dashboard and accepts existing site data",async()=>{
   const documents=Object.fromEntries(await Promise.all(names.map(async name=>[name,JSON.parse(await readFile(new URL(`../data/${name}.json`,import.meta.url),"utf8"))])));
   const paths=new Set((await readdir(new URL("../figures/",import.meta.url))).map(file=>`figures/${file}`));
   assert.doesNotThrow(()=>validateDocuments(documents,documents,paths));
+});
+
+// Deliberately omit every optional homepage setting, independent of the live data.
+const legacy={
+  portfolio:{
+    collectorUrl:COLLECTOR,
+    profile:{name:"Researcher",scholar:"https://scholar.google.com/",role:"",affiliation:"",location:"",intro:"",email:"",background:"",orcid:""},
+    topics:[{id:"heat",name:"Heat transfer"}],
+    papers:["a","b","c","d"].map(id=>({id,title:id,authors:"Researcher",year:"2026",topic:"heat",source:"https://example.org/"+id,figures:[]}))
+  },
+  experience:[],patents:[]
+};
+function validateHomepage({profile,topic,...portfolio}={}){
+  const documents=structuredClone(legacy);
+  Object.assign(documents.portfolio.profile,profile);
+  Object.assign(documents.portfolio.topics[0],topic);
+  Object.assign(documents.portfolio,portfolio);
+  validateDocuments(documents,legacy,new Set());
+}
+
+test("accepts legacy data, optional profile fields and credential-free HTTPS links",()=>{
+  assert.doesNotThrow(()=>validateHomepage());
+  assert.doesNotThrow(()=>validateHomepage({profile:{github:"",avatar:"",chineseName:"",discipline:""}}));
+  assert.doesNotThrow(()=>validateHomepage({profile:{
+    github:"https://github.com/example",avatar:"https://example.org/avatar.jpg?v=1",chineseName:"陈科",discipline:"Heat transfer"
+  }}));
+  for(const key of ["github","avatar"]){
+    for(const value of [null,42,"http://example.org","//example.org","/image.jpg","https:example.org","https:///example.org","https://bad host","https://example.org:99999","https://name@example.org","https://:pass@example.org","https://name:pass@example.org"]){
+      assert.throws(()=>validateHomepage({profile:{[key]:value}}),{status:422,message:/HTTPS/});
+    }
+  }
+  for(const profile of [{chineseName:42},{discipline:null}]){
+    assert.throws(()=>validateHomepage({profile}),{status:422,message:/文本/});
+  }
+});
+
+test("allows automatic, hidden or up to three distinct existing featured papers",()=>{
+  for(const featured of ["auto",[],["b"],["c","b","a"]]){
+    assert.doesNotThrow(()=>validateHomepage({featured}));
+  }
+  for(const featured of [null,false,"a",["a","a"],["a","b","c","d"],["missing"],[{}]]){
+    assert.throws(()=>validateHomepage({featured}),{status:422,message:/代表作/});
+  }
+});
+
+test("restricts topic artwork and homepage visibility to supported choices",()=>{
+  for(const art of ["boiling","exchanger","lattice","none"]){
+    for(const home of ["yes","no"])assert.doesNotThrow(()=>validateHomepage({topic:{art,home}}));
+  }
+  for(const topic of [{home:true},{home:"auto"},{art:null},{art:"other"}]){
+    assert.throws(()=>validateHomepage({topic}),{status:422,message:/研究方向/});
+  }
+});
+
+test("can publish one bounded, inline avatar and rejects conflicting sources",async()=>{
+  const avatarJpeg=(await readFile(new URL("../theme/scholar-cat.jpg",import.meta.url))).toString("base64");
+  assert.doesNotThrow(()=>validateHomepage({avatarJpeg}));
+  assert.throws(()=>validateHomepage({avatarJpeg,profile:{avatar:"https://example.org/avatar.jpg"}}),{status:422});
+  for(const invalid of [null,"","/9j/AAAA",avatarJpeg.repeat(20),"data:image/jpeg;base64,"+avatarJpeg]){
+    assert.throws(()=>validateHomepage({avatarJpeg:invalid}),{status:422});
+  }
 });

@@ -18,13 +18,41 @@ if (filter) {
       if (jump) jump.hidden = section.hidden;
       count += visible;
     }
-    status.textContent = query.value.trim() ? count + (count === 1 ? " publication" : " publications") : "";
+    status.textContent = !count ? "No matching articles. Try another search." : query.value.trim() ? count + (count === 1 ? " publication" : " publications") : "";
   };
   filter.hidden = false;
   query.addEventListener("input", update);
 }
-for (const image of document.querySelectorAll("figure img")) {
+for (const image of document.querySelectorAll("figure a img")) {
   const fallback = () => { image.closest("a").hidden = true; };
   image.addEventListener("error", fallback);
   if (image.complete && !image.naturalWidth) fallback();
+}
+
+const copy = document.querySelector(".copy-cite");
+if (copy) {
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    const text = copy.dataset.citation;
+    try {
+      await navigator.clipboard.writeText(text);
+      const label = copy.querySelector("span");
+      label.textContent = "Copied";
+      setTimeout(() => { label.textContent = "Copy citation"; }, 2000);
+    } catch {
+      window.prompt("Select and copy the citation",text);
+    }
+  });
+}
+const cvLinks = document.querySelectorAll(".cv-nav a");
+if (cvLinks.length) {
+  function markSection() {
+    const current = [...cvLinks].find(a => a.hash === location.hash) || cvLinks[0];
+    for (const a of cvLinks) {
+      if (a === current) a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    }
+  }
+  markSection();
+  window.addEventListener("hashchange",markSection);
 }
