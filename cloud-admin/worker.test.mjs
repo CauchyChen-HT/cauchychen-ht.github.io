@@ -154,6 +154,16 @@ test("rotation is optional and independent of playback, with five supported peri
   }
 });
 
+test("model captions can be omitted, hidden or edited up to 180 characters",()=>{
+  assert.doesNotThrow(()=>validateHomepage());
+  for(const heatCaption of ["","脉冲扩散示意","T".repeat(180)]){
+    assert.doesNotThrow(()=>validateHomepage({heatCaption}));
+  }
+  for(const heatCaption of [null,0,true,[],{},"热".repeat(181)]){
+    assert.throws(()=>validateHomepage({heatCaption}),{status:422,message:/模型图注/});
+  }
+});
+
 test("allows automatic, hidden or up to three distinct existing featured papers",()=>{
   for(const featured of ["auto",[],["b"],["c","b","a"]]){
     assert.doesNotThrow(()=>validateHomepage({featured}));

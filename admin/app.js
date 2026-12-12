@@ -91,6 +91,13 @@ function homeSettings(container){
     "模型播放时自动旋转。拖动时暂停旋转，松开 3 秒后继续。系统启用「减少动态效果」时，模型不会自动旋转。");
   const period=heatRate("heat-rotation-period","heatRotationPeriod","旋转速度",[120,90,60,45,30]," 秒/圈",90,
     "每圈用时越短，转得越快。播放倍速不影响旋转速度。");
+  const heatCaption=node("textarea");
+  heatCaption.id="heat-caption";heatCaption.rows=2;heatCaption.maxLength=180;
+  heatCaption.value=site.heatCaption??"Hot spots spread and cool. Height and color show relative temperature across the plate.";
+  heatCaption.oninput=()=>{site.heatCaption=heatCaption.value.trim();setDirty();refresh();};
+  const captionHelp=node("small","模型仅示意热脉冲在薄板内的扩散。图注最多 180 字，留空可隐藏。");
+  captionHelp.id="heat-caption-help";heatCaption.setAttribute("aria-describedby",captionHelp.id);
+  playback.append(block("label","heat-caption","模型图注",heatCaption),captionHelp);
   const avatar=artImage("scholar-cat.jpg","主页头像");
   const topics=block("div","mini-topics");
   for(const t of site.topics.filter(onHome)){
@@ -110,9 +117,11 @@ function homeSettings(container){
     }
     preview.replaceChildren(node("h2","首页简略预览"),node("small",p.discipline??defaultProfile.discipline),identity);
     if(p.avatar)preview.append(node("small",validAvatar(p.avatar)?"预览不加载外部头像。":"头像地址须以 https:// 开头，且不能包含账号和密码。"));
-    preview.append(node("p",p.intro),block("div","mini-playback",node("strong","热扩散模型"),
+    const model=block("div","mini-playback",node("strong","Heat diffusion"),
       block("div","mini-motion",node("span",(autoplay.checked?"自动循环播放":"点击播放")+" · "+speed.value+"×"),
-        node("span",rotate.checked?"自动旋转 · "+period.value+" 秒/圈":"自动旋转已关闭"))));
+        node("span",rotate.checked?"自动旋转 · "+period.value+" 秒/圈":"自动旋转已关闭")));
+    if(heatCaption.value.trim())model.append(node("small",heatCaption.value.trim()));
+    preview.append(node("p",p.intro),model);
     if(topics.childElementCount)preview.append(node("h3","研究方向"),topics);
     if(papers.length)preview.append(node("h3","精选论文"),...papers.map(a=>node("p",a.year+" · "+a.title)));
     if(p.background)preview.append(node("h3","个人介绍"),node("p",p.background));

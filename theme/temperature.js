@@ -1,12 +1,33 @@
-// Sum of three Gaussian temperature pulses in a uniform, unbounded 2D medium.
-// Use the same function for the surface, projected contours and probe.
-function temperature(u, v, time) {
-  const heat = (x, y, w, h) => {
-    const sx = w*w + time, sy = h*h + time;
-    return w*h / Math.sqrt(sx*sy) * Math.exp(-((u-x)**2 / sx + (v-y)**2 / sy));
-  };
-  return heat(.455,.35,.14,.21) + .71*heat(.76,.61,.158,.135) + .48*heat(.205,.626,.13,.16);
+// Illustrative temperature field on a thin plate. Each source is a Gaussian
+// pulse. As its squared width grows, its peak falls in inverse proportion.
+// Staggering the heat input and fading its tail keeps the loop continuous.
+const spectrum=[[20,64,101],[29,123,158],[55,174,186],[150,217,208],[255,228,156],[255,169,88],[249,102,62],[194,50,42]];
+const sources=[[.35,.30,.195],[.715,.48,.53],[.36,.735,.86]];
+function thermalPulses(phase) {
+  function ease(t) {t=clamp(t,0,1);return t*t*(3-2*t);}
+  return sources.map(([u,v,offset])=>{
+    const age=(phase+offset)%1;
+    const input=ease(age/.20)*(1-ease((age-.66)/.34));
+    const dt=age-.18;
+    const area=.026+.066*(dt+Math.sqrt(dt*dt+.0036));
+    return [u,v,1/area,.029*input/area];
+  });
 }
+// First reflected images approximate a plate whose perimeter stays cool.
+function profileAt(s,c,q) {
+  const d=s-c,lo=s+c,hi=lo-2;
+  return Math.max(0,Math.exp(-q*d*d)-Math.exp(-q*lo*lo)-Math.exp(-q*hi*hi));
+}
+function sample(u,v,pulses) {
+  let t=0;
+  for(const [x,y,q,amplitude] of pulses)t+=amplitude*profileAt(u,x,q)*profileAt(v,y,q);
+  return t;
+}
+function color(t,shade=1) {
+  const p=clamp(t,0,.999)*(spectrum.length-1),i=Math.floor(p);
+  return 'rgb('+spectrum[i].map((x,j)=>Math.round(shade*(x+(spectrum[i+1][j]-x)*(p-i)))).join(',')+')';
+}
+
 // Orthographic camera calibrated to match the static first frame exactly.
 // Rotate the horizontal basis in 3D, then tilt it about the screen's x axis.
 const defaultPitch = Math.asin(.418);
@@ -22,137 +43,69 @@ function makeView(yaw=0, pitch=defaultPitch, zoom=1) {
   const tilt=Math.sin(pitch), vertical=Math.cos(pitch)/Math.cos(defaultPitch);
   const dx=334*c-depthU*s, dy=-257*c-depthV*s;
   const du=(334*s+depthU*c)*tilt, dv=(-257*s+depthV*c)*tilt;
-  const scale=zoom*Math.min(1,213/(diameter*tilt/2+88*vertical));
+  const scale=zoom*Math.min(1,213/(diameter*tilt/2+76*vertical));
   const xu=dx*scale, xv=dy*scale, yu=du*scale, yv=dv*scale, zScale=vertical*scale;
   function project(u,v,z=0) {
-    return [324.5+xu*(u-.5)+xv*(v-.5),235+yu*(u-.5)+yv*(v-.5)-zScale*(z-88)];
+    return [324.5+xu*(u-.5)+xv*(v-.5),235+yu*(u-.5)+yv*(v-.5)-zScale*(z-64)];
   }
   return {yaw,pitch,zoom,scale,xu,xv,yu,yv,zScale,project};
 }
 const initialView=makeView();
 
-const spectrum = [[19,75,165],[4,120,224],[26,171,240],[66,221,215],[131,233,198],[254,232,117],[255,186,61],[255,125,44],[255,77,34],[221,37,42]];
-function color(t, shade=1) {
-  const p = Math.max(0, Math.min(.999,t)) * (spectrum.length-1);
-  const i = Math.floor(p);
-  return 'rgb(' + spectrum[i].map((x,j)=>Math.min(255,Math.round(shade*(x+(spectrum[i+1][j]-x)*(p-i))))).join(',') + ')';
-}
-
-// Refresh the hot spots between runs, without reversing the diffusion.
-function sample(u, v, time, pulse) {
-  const t = temperature(u,v,time);
-  return pulse ? t + pulse * (temperature(u,v,0)-t) : t;
-}
-
-function drawField(ctx, time, pulse=0, view=initialView) {
-  const {project,xu,xv,yu,yv}=view;
-  const steps = 66;
-  function line(points,stroke,width) {
-    ctx.beginPath();
-    for(const [x,y] of points) ctx.lineTo(x,y);
-    ctx.strokeStyle=stroke;
-    ctx.lineWidth=width;
-    ctx.stroke();
-  }
-  ctx.clearRect(0,0,650,470);
-  ctx.font='italic 19px Georgia,serif';ctx.fillStyle='#395d8a';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  // Fade each axis as it passes edge-on before labeling the opposite edge.
-  const axisOpacity = width => Math.min(1,Math.abs(width)/(32*view.scale));
-  function label(text,u,v,dx,dy) {
-    const [x,y]=project(u,v);
-    const size=Math.hypot(dx,dy);
-    ctx.globalAlpha=axisOpacity(dy);
-    ctx.fillText(text,x+dx*22/size,y+dy*22/size);
-    ctx.globalAlpha=1;
-  }
-  const signU=xu<0?-1:1, signV=xv<0?-1:1;
-  label('x',.5,xu>0?1:0,-yu*signU,xu*signU);
-  label('y',xv<0?1:0,.5,-yv*signV,xv*signV);
-  // Grid beneath the surface and its orthogonal projection.
-  ctx.save();
-  ctx.translate(...project(.5,.5));
-  ctx.scale(view.scale,view.scale*Math.sin(view.pitch));
-  const shadow = ctx.createRadialGradient(0,0,12,0,0,295);
-  shadow.addColorStop(0,"#3768bf40"); shadow.addColorStop(1,"#528add00");
-  ctx.fillStyle=shadow;ctx.fillRect(-295,-295,590,590);ctx.restore();
-  for(let i=0; i<=12; i++) {
-    const t=i/12;
-    line([project(t,0),project(t,1)],'#5880ac4a',.8);
-    line([project(0,t),project(1,t)],'#5880ac4a',.8);
-  }
-  const rows = Array.from({length:steps+1},(_,j)=>Array.from({length:steps+1},(_,i)=>{
-    const u=i/steps, v=j/steps, t=sample(u,v,time,pulse);
-    return {base:project(u,v), top:project(u,v,85+t*177), t};
-  }));
-  ctx.save();
-  // Linearly interpolate level crossings along each grid cell.
-  for(let n=1;n<=14;n++){
-    const level=(n/15)**1.48;
-    ctx.beginPath();
-    for(let j=1;j<=steps;j++)for(let i=1;i<=steps;i++){
-      const a0=rows[j-1][i-1], a1=rows[j-1][i], a2=rows[j][i], a3=rows[j][i-1];
-      if (level<Math.min(a0.t,a1.t,a2.t,a3.t) || level>=Math.max(a0.t,a1.t,a2.t,a3.t)) continue;
-      const corners=[a0,a1,a2,a3];
-      let first=true;
-      for (let k=0;k<4;k++){
-        const a=corners[k], b=corners[(k+1)%4];
-        if((a.t>level)===(b.t>level))continue;
-        const f=(level-a.t)/(b.t-a.t);
-        const x=a.base[0]+f*(b.base[0]-a.base[0]),y=a.base[1]+f*(b.base[1]-a.base[1]);
-        if(first)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-        first=!first;
-      }
-    }
-    ctx.strokeStyle=color(level);
-    ctx.lineWidth=1.2;ctx.stroke();
-  }
-  ctx.restore();
-  ctx.setLineDash([3,4]);
-  for(const row of [rows[0],rows[steps]])for(const p of [row[0],row[steps]])line([p.base,p.top],'#577ba6',.75);
-  ctx.setLineDash([]);
-  const [tx,ty]=project(xu>0?1:0,xv>0?1:0,85);
-  const end=Math.max(34,ty-148*view.zScale);
-  if (ty>end+20) {
-    ctx.globalAlpha=axisOpacity(Math.min(Math.abs(xu),Math.abs(xv)));
-    line([[tx,ty],[tx,end],[tx-4,end+7]],'#698eb5',1);
-    line([[tx,end],[tx+4,end+7]],'#698eb5',1);
-    ctx.fillText('T',tx,end-16);
-    ctx.globalAlpha=1;
-  }
-  // Draw far cells before near cells. Along one screen ray the signs of
-  // the changes in u and v are determined by the two horizontal coefficients.
-  const reverseU=xv>0, reverseV=xu<0;
+// Keep the same pulses and camera on devices without WebGL.
+function canvasSurface(canvas) {
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return null;
+  ctx.scale(canvas.width/650,canvas.height/470);
   ctx.lineJoin='round';
-  for(let row=1;row<=steps;row++) {
-    const j=reverseV ? steps+1-row : row;
-    const back=rows[j-1], front=rows[j];
-    for(let col=1;col<=steps;col++) {
-      const i=reverseU ? steps+1-col : col;
-      const a=back[i-1], b=back[i], c=front[i], d=front[i-1];
-      const avg=(a.t+b.t+c.t+d.t)*.25;
-      const tone=color(avg, 1-(a.t-d.t+b.t-c.t-2*(a.t-b.t+d.t-c.t))*.37);
-      line([a.top,b.top,c.top,d.top,a.top], tone, .7);
-      ctx.fillStyle=tone;
-      ctx.fill();
-      const far=reverseV ? (reverseU?c:d) : (reverseU?b:a);
-      const side=reverseU===reverseV ? [d.top,far.top,b.top] : [a.top,far.top,c.top];
-      line(side,'rgba(235,253,255,.65)',.62);
+  return (pulses,view)=>{
+    const {xu,xv,project}=view;
+    const n=48;
+    ctx.clearRect(0,0,650,470);
+    function patch(points,fill) {
+      ctx.beginPath();
+      for(const point of points)ctx.lineTo(...point);
+      ctx.closePath();
+      ctx.fillStyle=ctx.strokeStyle=fill;
+      ctx.lineWidth=.72;ctx.fill();ctx.stroke();
     }
-  }
+    let back;
+    for(let j=0;j<=n;j++){
+      const v=xu<0?1-j/n:j/n;
+      const row=[];
+      for(let i=0;i<=n;i++){
+        const u=xv>0?1-i/n:i/n;
+        const t=sample(u,v,pulses);
+        const point={t,top:project(u,v,177*t),base:project(u,v,-12)};
+        row.push(point);
+        if(!i||!j)continue;
+        const a=back[i-1],b=back[i],c=point,d=row[i-1];
+        patch([a.top,b.top,c.top,d.top],color((a.t+b.t+c.t+d.t)/4,1+(a.t-c.t)*.64));
+        if(i===n)patch([b.top,c.top,c.base,b.base],'#25647c');
+        if(j===n)patch([c.top,d.top,d.base,c.base],'#46869a');
+        if(!(i%2&&j%2)){
+          ctx.beginPath();
+          if(i%2===0){ctx.moveTo(...b.top);ctx.lineTo(...c.top);}
+          if(j%2===0){ctx.moveTo(...d.top);ctx.lineTo(...c.top);}
+          ctx.strokeStyle='#e4ffff44';ctx.stroke();
+        }
+      }
+      back=row;
+    }
+  };
 }
 
 // Invert the screen projection at each height along the viewing ray.
 // Clip the ray to the unit square, then find its first hit from above so
 // a ridge in front obscures points behind it, including after a full turn.
-function pickPoint(x, y, time, pulse, view) {
+function pickPoint(x, y, pulses, view) {
   const {xu,xv,yu,yv,zScale,project}=view;
-  const [x0,y0]=project(0,0,85);
+  const [x0,y0]=project(0,0);
   const det=xu*yv-xv*yu;
   const u0=((x-x0)*yv-(y-y0)*xv)/det;
   const v0=((y-y0)*xu-(x-x0)*yu)/det;
   const du=-xv*zScale*177/det, dv=xu*zScale*177/det;
-  let near=1.02, far=0;
+  let near=1.2, far=0;
   for(const [start,delta] of [[u0,du],[v0,dv]]) {
     if (Math.abs(delta)<1e-10) {
       if (start< -1e-10 || start>1+1e-10) return null;
@@ -163,7 +116,7 @@ function pickPoint(x, y, time, pulse, view) {
     far=Math.max(far,Math.min(a,b));
   }
   if (near<far-1e-10) return null;
-  const residual = h => h-sample(u0+h*du,v0+h*dv,time,pulse);
+  const residual = h => h-sample(u0+h*du,v0+h*dv,pulses);
   const hit = h => ({u:clamp(u0+du*h,0,1), v:clamp(v0+dv*h,0,1)});
   // Subdivide more finely when a shallow ray crosses several peaks.
   const steps=Math.ceil(256+640*(near-far)*Math.hypot(du,dv));
@@ -200,22 +153,53 @@ function setupInteraction(field,requestDraw) {
   const reading = note.querySelector('span');
   const coordinates = note.querySelector('small');
   const hint = field.querySelector('.probe-help');
+  const callout=field.querySelector('.callout');
+  const leader=callout.querySelector('path');
+  const dot=callout.querySelector('circle');
+  const caption=callout.querySelector('text');
+  let labeledSource, right;
+  function explain(phase) {
+    // Follow one injection, then fade out before the next. Use the same
+    // projected position as the probe and yield to direct exploration.
+    let age=1,source;
+    for(const spot of sources){
+      const at=(phase+spot[2])%1;
+      if(at<age){age=at;source=spot;}
+    }
+    const [u,v]=source;
+    const [x,y]=view.project(u,v,177*sample(u,v,pulses));
+    const opacity=clamp(Math.min((age-.075)/.045,(.329-age)/.05,(y-39)/35),0,1);
+    if(!opacity||x<0||x>650||y>470){callout.style.opacity='0';return;}
+    callout.style.opacity=opacity;
+    if(labeledSource!==source||drag){
+      labeledSource=source;
+      right=x>355;
+    }
+    const tx=right?580:70;
+    const anchor=right?tx-115:tx+115;
+    const ty=65;
+    caption.setAttribute('text-anchor',right?'end':'start');
+    caption.setAttribute('x',tx);
+    caption.setAttribute('y',ty-9);
+    leader.setAttribute('d','M'+tx+' '+ty+'H'+anchor+'L'+x+' '+y);
+    dot.setAttribute('cx',x);
+    dot.setAttribute('cy',y);
+  }
   const touch = matchMedia('(hover: none)');
-  let pointer, pinned, point, time=0, pulse=0, view=initialView;
+  let pointer, pinned, point, pulses=thermalPulses(0), view=initialView;
 
   function inspect() {
-    point = pinned || (pointer && pickPoint(pointer.x,pointer.y,time,pulse,view));
+    point = pinned || (pointer && pickPoint(pointer.x,pointer.y,pulses,view));
     note.hidden = !point;
     overlay.toggleAttribute('hidden',!point);
     field.classList.toggle('inspecting',!!point);
     field.classList.toggle('pinned',!!pinned);
-    const message = pinned ? (touch.matches ? 'Tap to release' : 'Click to release')
-      : point ? 'Click to pin' : touch.matches ? 'Tap to inspect' : 'Hover to inspect';
-    if (hint.textContent !== message) hint.textContent=message;
     if (!point) return;
+    const message = pinned ? (touch.matches ? 'Tap to release' : 'Click to release') : 'Click to pin';
+    if (hint.textContent !== message) hint.textContent=message;
     const {u,v} = point;
-    const t = sample(u,v,time,pulse);
-    const [x,y] = view.project(u,v,85+177*t);
+    const t = sample(u,v,pulses);
+    const [x,y] = view.project(u,v,177*t);
     const [bx,by] = view.project(u,v);
     note.hidden=x<0 || x>650 || y<0 || y>470;
     base.setAttribute('ry',Math.max(2,9*Math.sin(view.pitch)));
@@ -224,10 +208,9 @@ function setupInteraction(field,requestDraw) {
     base.setAttribute('cx',bx);
     base.setAttribute('cy',by);
     field.style.setProperty('--thermal-color',color(t));
-    field.style.setProperty('--reading',Math.min(100,t*100)+'%');
     note.style.setProperty('--x',x/650*100+'%');
     note.style.setProperty('--y',y/470*100+'%');
-    note.classList.toggle('below',y<145);
+    note.classList.toggle('below',y<185);
     note.classList.toggle('left',x>360);
     reading.textContent = t.toFixed(3);
     coordinates.textContent = 'x '+u.toFixed(2)+'  ·  y '+v.toFixed(2);
@@ -254,26 +237,14 @@ function setupInteraction(field,requestDraw) {
     const delta=(now-Math.max(last,resumeAt))*rotationRate*t*t*(3-2*t);
     view=makeView((view.yaw+delta)%(2*Math.PI),view.pitch,view.zoom);
   }
-  const tools=field.querySelector('.view-tools');
-  const minus=tools.querySelector('.zoom-out');
-  const plus=tools.querySelector('.zoom-in');
-  const resetView=tools.querySelector('.reset-view');
   function changeView(next) {
     holdRotation();
     view=next;
-    field.classList.toggle('adjusted',view!==initialView);
-    minus.disabled=view.zoom<=.65;
-    plus.disabled=view.zoom>=2;
-    resetView.querySelector('span').textContent=Math.round(view.zoom*100)+'%';
     requestDraw();
   }
   function zoom(factor) {
     changeView(makeView(view.yaw,view.pitch,view.zoom*factor));
   }
-  minus.addEventListener('click',()=>zoom(1/1.15));
-  plus.addEventListener('click',()=>zoom(1.15));
-  resetView.addEventListener('click',()=>changeView(initialView));
-  tools.hidden=false;
   surface.addEventListener('wheel',event=>{
     if (event.ctrlKey || event.metaKey || !event.deltaY) return;
     const unit=event.deltaMode===1 ? 16 : event.deltaMode===2 ? 470 : 1;
@@ -325,7 +296,7 @@ function setupInteraction(field,requestDraw) {
     } else {
       beforeClick=pinned;
       const {x,y}=position(event);
-      pinned=pinned ? null : pickPoint(x,y,time,pulse,view);
+      pinned=pinned ? null : pickPoint(x,y,pulses,view);
     }
     pointer=null;
     inspect();
@@ -365,75 +336,72 @@ function setupInteraction(field,requestDraw) {
     inspect();
     surface.setAttribute('aria-label','Heat diffusion probe. '+coordinates.textContent+', relative temperature '+reading.textContent);
   });
-  hint.hidden=false;
   inspect();
   return {
     get view() {return view;},
     advanceRotation,
-    update(t,p) {
-      time=t; pulse=p;
+    update(next,phase) {
+      pulses=next;
+      explain(phase);
       if (pointer || pinned || point) inspect();
-    },
-    clear
+    }
   };
 }
 
-// Suspend drawing off screen without losing the visitor's playback choice.
+// Pausing or scrolling off screen stops both the heat input and the camera.
 (() => {
-  const field = document.querySelector('.field');
-  const canvas = field.querySelector('canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const controls = field.querySelector('.playback');
-  const toggle = controls.querySelector('.toggle');
-  const range = controls.querySelector('input');
-  const reset = controls.querySelector('.rewind');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const speed = Number(field.dataset.speed) || 1;
-  const autoRotate = field.dataset.autoRotate==='true';
-  let viewFrame=0;
+  const field=document.querySelector('.field');
+  let canvas=field.querySelector('canvas');
+  const poster=field.querySelector('img');
+  const toggle=field.querySelector('.toggle');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const speed=Number(field.dataset.speed)||1;
+  const autoRotate=field.dataset.autoRotate==='true';
+  let viewFrame=0,frame=0,last=null,phase=0;
+  let running=false,visible=false;
+  // Switch to a fresh canvas for 2D if the browser cannot run the shaders.
+  function fallback() {
+    const replacement=canvas.cloneNode(false);
+    canvas.replaceWith(replacement);
+    canvas=replacement;
+    return canvasSurface(canvas);
+  }
+  let draw=typeof createHeatSurface==='function' && createHeatSurface(canvas);
+  let frameInterval=1000/(draw?60:30);
+  if (!draw) draw=fallback();
+  if (!draw) return;
+  canvas.addEventListener('webglcontextlost',()=>{
+    frameInterval=1000/30;
+    draw=fallback();
+    if(!draw){play(false);canvas.hidden=toggle.hidden=true;poster.style.opacity='1';}
+    else render();
+  });
   const interaction=setupInteraction(field,()=>{
     if (!viewFrame) viewFrame=requestAnimationFrame(render);
   });
-  const diffusion = 7600, reheating = 1300, cycle = diffusion + reheating;
-  const poster = field.querySelector('img');
-  let running=false, visible=false, frame=0, last=null, elapsed=0;
-  ctx.scale(canvas.width/650,canvas.height/470);
-
-  function render() {
-    cancelAnimationFrame(viewFrame);
-    viewFrame=0;
-    // Spend more frames on the steep initial gradients. The slider always
-    // indicates model time, including when the visitor scrubs manually.
-    const fraction=Math.min(1,elapsed/diffusion)**2.4;
-    const restart=Math.max(0,(elapsed-diffusion)/reheating);
-    const pulse=restart*restart*(3-2*restart);
-    const time=.14*fraction;
-    range.value=Math.round(fraction*100);
-    range.style.setProperty('--elapsed',range.value+'%');
-    const usePoster=elapsed===0 && interaction.view===initialView;
-    if (!usePoster) drawField(ctx,time,pulse,interaction.view);
-    canvas.hidden=usePoster;
-    poster.style.opacity=usePoster?'1':'0';
-    interaction.update(time,pulse);
+  function render(){
+    cancelAnimationFrame(viewFrame);viewFrame=0;
+    if(!draw)return;
+    const pulses=thermalPulses(phase);
+    draw(pulses,interaction.view);
+    interaction.update(pulses,phase);
   }
-  function tick(now) {
-    if (last===null) last=now;
-    if (now-last >= 1000/24 - 1) {
-      // Camera speed uses real time, independent of the diffusion cycle.
-      if (autoRotate && !motion.matches) interaction.advanceRotation(last,now);
-      elapsed=(elapsed + (now-last)*speed) % cycle;
+  function tick(now){
+    if(last===null)last=now;
+    if(now-last>=frameInterval-1){
+      if(autoRotate&&!motion.matches)interaction.advanceRotation(last,now);
+      phase=(phase+(now-last)*speed/18000)%1;
       last=now;
       render();
     }
     frame=requestAnimationFrame(tick);
   }
-  function sync() {
+  function sync(){
     cancelAnimationFrame(frame);
     last=null;
-    if (running && visible && !document.hidden) frame=requestAnimationFrame(tick);
+    if(running&&visible&&!document.hidden)frame=requestAnimationFrame(tick);
   }
-  function play(value) {
+  function play(value){
     running=value;
     toggle.classList.toggle('playing',running);
     toggle.title=(running?'Pause':'Play')+' heat diffusion';
@@ -441,21 +409,14 @@ function setupInteraction(field,requestDraw) {
     sync();
   }
   toggle.addEventListener('click',()=>play(!running));
-  reset.addEventListener('click',()=>{
-    play(false); elapsed=0; interaction.clear(); render();
-  });
-  range.addEventListener('input',()=>{
-    play(false);
-    elapsed=diffusion*(range.valueAsNumber/100)**(1/2.4);
-    render();
-  });
   document.addEventListener('visibilitychange',sync);
-  motion.addEventListener('change',()=>{if (motion.matches) play(false);});
+  motion.addEventListener('change',()=>{if(motion.matches)play(false);});
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
     sync();
   }).observe(field);
-  controls.hidden=false;
-  range.value=0;
-  play(field.dataset.autoplay==='true' && !motion.matches);
+  render();
+  canvas.hidden=toggle.hidden=false;
+  poster.style.opacity='0';
+  play(field.dataset.autoplay==='true'&&!motion.matches);
 })();

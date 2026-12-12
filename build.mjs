@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const site = JSON.parse(readFileSync("data/portfolio.json", "utf8"));
 const {profile, topics} = site;
+const heatCaption = site.heatCaption ?? "Hot spots spread and cool. Height and color show relative temperature across the plate.";
 const heatSpeed = [0.5,0.75,1,1.25,1.5,2].includes(site.heatSpeed) ? site.heatSpeed : 1;
 const heatRotationPeriod = [120,90,60,45,30].includes(site.heatRotationPeriod) ? site.heatRotationPeriod : 90;
 const firstAuthorTopics = topics.filter(t => t.group !== "collaborative");
@@ -133,11 +134,11 @@ function thumbnail(p) {
 const defaultArt = new Map([["transport","boiling"], ["systems","exchanger"], ["materials","lattice"]]);
 const topicArt = new Map([["boiling","boiling.webp"], ["exchanger","exchanger.svg"], ["lattice","lattice.webp"]]);
 const homeTopics = topics.filter(t => t.home ? t.home === "yes" : t.group !== "collaborative");
-function topicCard(t, index) {
+function topicCard(t) {
   const art = t.art ?? defaultArt.get(t.id);
   const drawing = topicArt.get(art);
   return `<a class="topic" href="research.html#${html(t.id)}">
-    ${drawing ? `<div class="model m-${art}"><span class="figure-no" aria-hidden="true">Fig. ${String(index+1).padStart(2,"0")}</span><img src="assets/${drawing}" alt="" width="320" height="190"></div>` : ""}
+    ${drawing ? `<div class="model m-${art}"><img src="assets/${drawing}" alt="" width="320" height="190"></div>` : ""}
     <div class="topic-copy"><h3>${html(t.name)}${icon("upRight")}</h3><p>${html(t.description)}</p></div>
   </a>`;
 }
@@ -170,30 +171,23 @@ page("index.html", "Home", "Academic homepage", `
     </div>
     <figure class="field" data-autoplay="${site.heatAutoplay !== false}" data-speed="${heatSpeed}" data-auto-rotate="${site.heatAutoRotate !== false}" data-rotation-period="${heatRotationPeriod}">
       <div class="surface">
-        <img src="assets/temperature.webp" width="1300" height="940" alt="Heat diffusion model. Height and color show the relative temperature of three hot spots, with equal-temperature contours below." fetchpriority="high">
+        <img src="${asset("temperature.webp")}" width="1300" height="940" alt="Illustration of heat spreading in a thin plate. Higher peaks and warmer colors indicate hotter regions." fetchpriority="high">
         <canvas width="1300" height="940" hidden aria-hidden="true"></canvas>
+        <svg class="callout" viewBox="0 0 650 470" aria-hidden="true">
+          <path/><circle r="5"/><text>Heat pulse</text>
+        </svg>
         <svg class="probe" viewBox="0 0 650 470" aria-hidden="true" hidden>
           <path class="probe-guide"/><ellipse rx="9" ry="4" class="probe-base"/>
           <g class="probe-tip"><circle r="12"/><circle r="6"/></g>
         </svg>
         <div class="probe-readout" hidden>
-          <strong>Relative T <span></span></strong><small></small>
+          <strong>Relative T <span></span></strong><small></small><span class="probe-help"></span>
         </div>
         <span class="sr" id="probe-help">Drag or use W, A, S, D to rotate. ${site.heatAutoRotate !== false ? "During playback, automatic rotation resumes three seconds after dragging unless reduced motion is enabled. " : ""}Scroll or use plus and minus to zoom. Double-click or press Home to reset the view. Move over the surface to inspect relative temperature. Click or tap to track a point. Use arrow keys to move it, and Escape to clear.</span>
       </div>
-      <div class="heat-key" aria-hidden="true"><span>Cool</span><i></i><span>Warm</span><span class="probe-help" hidden></span></div>
-      <figcaption><span>Heat diffusion model</span>
-        <div class="playback" hidden>
-          <button type="button" class="toggle" aria-label="Play heat diffusion" title="Play heat diffusion">${icon("play")}${icon("pause")}</button>
-          <input type="range" aria-label="Elapsed diffusion time" min="0" max="100" value="0" step="1">
-          <button type="button" class="rewind" aria-label="Reset heat diffusion" title="Reset heat diffusion">${icon("reset")}</button>
-        </div>
-        <div class="view-tools" role="group" aria-label="Model view" hidden>
-          <button type="button" class="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-          <button type="button" class="reset-view" aria-label="Reset view" title="Reset view (double-click the model)">${icon("reset")}<span>100%</span></button>
-          <button type="button" class="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-        </div>
-        <span class="view-hint" aria-hidden="true"><span>Drag to rotate · Scroll to zoom · Double-click to reset</span><span>Swipe to rotate · Tap to inspect</span></span>
+      <figcaption>
+        <button type="button" class="toggle" aria-label="Play heat diffusion" title="Play heat diffusion" hidden>${icon("play")}${icon("pause")}</button>
+        <div><strong>Heat diffusion</strong>${heatCaption ? `<span>${html(heatCaption)}</span>` : ""}</div>
       </figcaption>
     </figure>
   </section>
@@ -208,7 +202,7 @@ page("index.html", "Home", "Academic homepage", `
   <section class="home-section background">
     <h2>Academic background</h2>
     <div><p>${html(profile.background)}</p>${more("experience.html","Education and experience")}</div>
-  </section>`, style("home.css")+script("temperature.js"));
+  </section>`, style("home.css")+script("heat-surface.js")+script("temperature.js"));
 
 function researchFigure(f) {
   const src = html(figureSource(f));
@@ -337,6 +331,7 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
   '<li>「更换头像」可从电脑或手机选图，也可填写公开图片地址。点「恢复魔法猫咪」即可撤下自定义头像。只有保存并发布才会同步到公开网站。</li>'+
   '<li>「首页设置」顶部的「自动播放热扩散模型」控制打开首页时是否循环播放。关闭后访客仍可手动播放。「播放速度」提供 0.5× 到 2× 六档，自动和手动播放共用同一速度。启用系统「减少动态效果」的访客默认看到静态图。</li>'+
   '<li>「自动旋转」默认开启。模型播放时缓慢旋转，拖动时暂停旋转，松开 3 秒后继续。可在「旋转速度」选择每圈 30 到 120 秒，默认 90 秒。播放倍速不会影响转速。启用「减少动态效果」时只能手动旋转。</li>'+
+  '<li>「模型图注」用于解释薄板热扩散示意，清空后隐藏说明。可直接拖动模型、滚轮缩放或双击恢复视角，单击可固定测点。</li>'+
   '<li>「精选论文」默认取按年份排序的前三篇第一作者论文。切换到手动可自选并排序，全部选「不展示」即可隐藏。邮箱和学术链接在「个人资料」修改。</li>'+
   '<li>「研究方向」里展开一个主题，编辑名称、简介和插图，选择是否在首页显示。用「上移」「下移」调整顺序。隐藏首页卡片后，研究页仍会保留该方向。</li>'+
   '<li>可跨栏目编辑。「放弃修改」会在确认后丢弃所有尚未发布的修改，重新读取线上资料。</li>'+
