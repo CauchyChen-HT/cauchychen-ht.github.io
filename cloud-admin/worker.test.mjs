@@ -124,6 +124,17 @@ test("supports legacy portfolios and requires a boolean heat autoplay preference
   }
 });
 
+test("accepts the six numeric heat speeds with or without autoplay and supports older profiles",()=>{
+  assert.doesNotThrow(()=>validateHomepage());
+  for(const heatSpeed of [0.5,0.75,1,1.25,1.5,2]){
+    assert.doesNotThrow(()=>validateHomepage({heatSpeed}));
+    for(const heatAutoplay of [true,false])assert.doesNotThrow(()=>validateHomepage({heatSpeed,heatAutoplay}));
+  }
+  for(const heatSpeed of [0,-1,0.25,1.1,1.75,3,null,true,false,"1","0.5","2×",[],[1],{}]){
+    assert.throws(()=>validateHomepage({heatSpeed}),{status:422,message:/播放速度/});
+  }
+});
+
 test("allows automatic, hidden or up to three distinct existing featured papers",()=>{
   for(const featured of ["auto",[],["b"],["c","b","a"]]){
     assert.doesNotThrow(()=>validateHomepage({featured}));

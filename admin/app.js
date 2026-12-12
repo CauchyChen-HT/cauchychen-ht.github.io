@@ -69,6 +69,14 @@ function homeSettings(container){
   help.id="heat-autoplay-help";
   autoplay.onchange=()=>{site.heatAutoplay=autoplay.checked;setDirty();refresh();};
   const playback=block("section","panel heat-setting",toggle,help);
+  const speedOptions=[0.5,0.75,1,1.25,1.5,2].map(rate=>[String(rate),rate+"×"]);
+  const speed=choice(playback,"播放速度",speedOptions,String(site.heatSpeed??1),value=>{
+    site.heatSpeed=Number(value);refresh();
+  });
+  speed.id="heat-speed";
+  const speedHelp=node("small","自动和手动播放均使用此速度。1× 为原速。");
+  speedHelp.id="heat-speed-help";speed.setAttribute("aria-describedby",speedHelp.id);
+  playback.append(speedHelp);
   const avatar=artImage("scholar-cat.jpg","主页头像");
   const topics=block("div","mini-topics");
   for(const t of site.topics.filter(onHome)){
@@ -90,7 +98,7 @@ function homeSettings(container){
     preview.replaceChildren(node("h2","首页简略预览"),node("small",p.discipline??defaultProfile.discipline),identity);
     if(p.avatar)preview.append(node("small",validAvatar(p.avatar)?"预览不加载外部头像。":"头像地址须以 https:// 开头，且不能包含账号和密码。"));
     preview.append(node("p",p.intro),block("div","mini-playback",node("strong","热扩散模型"),
-      node("span",autoplay.checked?"自动循环播放":"点击播放")));
+      node("span",(autoplay.checked?"自动循环播放":"点击播放")+" · "+speed.value+"×")));
     if(topics.childElementCount)preview.append(node("h3","研究方向"),topics);
     if(papers.length)preview.append(node("h3","精选论文"),...papers.map(a=>node("p",a.year+" · "+a.title)));
     if(p.background)preview.append(node("h3","个人介绍"),node("p",p.background));
