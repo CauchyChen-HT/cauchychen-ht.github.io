@@ -433,5 +433,6 @@
   "heatAutoplay": true,
   "heatSpeed": 1,
   "heatAutoRotate": true,
-  "heatRotationPeriod": 90
+  "heatRotationPeriod": 90,
+  "heatCaption": "Hot spots spread and cool. Height and color show relative temperature across the plate."
 }
