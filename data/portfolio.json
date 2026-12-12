@@ -433,5 +433,5 @@
   "heatAutoplay": true,
   "heatSpeed": 1,
   "heatAutoRotate": true,
-  "heatRotationPeriod": 60
+  "heatRotationPeriod": 90
 }
