@@ -431,5 +431,7 @@
   "collectorUrl": "https://ke-chen-visits-3d9141e8e106.chencauchy0.workers.dev/visit",
   "featured": "auto",
   "heatAutoplay": true,
-  "heatSpeed": 1
+  "heatSpeed": 1,
+  "heatAutoRotate": true,
+  "heatRotationPeriod": 60
 }
