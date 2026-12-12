@@ -160,3 +160,46 @@
   .heat-key { font-size:.65rem; top:6%; left:1%; }
   .heat-key i { width:32px; }
 }
+
+/* The probe overlays the mesh without repainting it on every pointer move. */
+.heat-key, .probe, .probe-readout { pointer-events:none; user-select:none; }
+.heat-key { flex-wrap:wrap; }
+.probe-help { position:absolute; top:100%; left:0; white-space:nowrap; font-size:.95em; color:#486484; }
+.heat-key i { position:relative; }
+.field.inspecting .heat-key i::after {
+  content:""; position:absolute; top:50%; left:var(--reading);
+  width:8px; height:8px; border-radius:50%; transform:translate(-50%,-50%);
+  box-shadow:0 0 0 1px #142a4b80; border:2px solid white; background:var(--thermal-color);
+}
+.surface[tabindex] { touch-action:pan-y pinch-zoom; user-select:none; }
+.surface img { -webkit-user-drag:none; }
+.field.inspecting .surface { cursor:crosshair; }
+.field.pinned .surface { cursor:pointer; }
+.probe { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.probe-guide { stroke:#142f54; stroke-width:1.6; stroke-dasharray:4 4; fill:none; filter:drop-shadow(0 0 1px white); }
+.probe-base { fill:#f9fcffce; stroke:#153866; stroke-width:1.6; }
+.probe-tip { fill:var(--thermal-color); stroke:white; stroke-width:2.4; filter:drop-shadow(0 1px 2px #10274c99); }
+.probe-tip circle:first-child { fill:#ffffff42; stroke-width:1.2; }
+.pinned .probe-tip circle:first-child { stroke:#122f59; stroke-width:2; }
+.probe-readout {
+  position:absolute; left:clamp(72px,var(--x),100% - 72px); top:var(--y); transform:translate(-50%,calc(-100% - 15px));
+  background:#102946f5; border:1px solid #ffffff8f; padding:8px 12px; color:white; border-radius:10px;
+  box-shadow:0 7px 18px #11366022; font-size:.82rem; line-height:1.45; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.probe-readout.below { transform:translate(-50%,15px); }
+/* Keep the central peaks visible on wide screens and while tracking a point. */
+@media (min-width:750px) {
+  .probe-readout, .probe-readout.below {
+    top:clamp(34px,var(--y),100% - 34px); left:var(--x); transform:translate(20px,-50%);
+  }
+  .probe-readout.left { transform:translate(calc(-100% - 20px),-50%); }
+}
+.probe-readout strong { display:flex; align-items:center; gap:8px; }
+.probe-readout strong::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--thermal-color); }
+.probe-readout small { display:block; font-size:.76rem; color:#d5e9ff; }
+.playback input:hover::-webkit-slider-thumb, .playback input:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 5px #0a5bbb24; }
+@media(max-width:520px) {
+  .probe-readout { font-size:.77rem; padding:6px 9px; }
+  .probe-readout small { font-size:.7rem; }
+  .probe-help { font-size:1em; }
+}

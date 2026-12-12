@@ -116,6 +116,14 @@ test("accepts legacy data, optional profile fields and credential-free HTTPS lin
   }
 });
 
+test("supports legacy portfolios and requires a boolean heat autoplay preference when set",()=>{
+  assert.doesNotThrow(()=>validateHomepage());
+  for(const heatAutoplay of [true,false])assert.doesNotThrow(()=>validateHomepage({heatAutoplay}));
+  for(const heatAutoplay of [0,1,null,"false","true","",[],{}]){
+    assert.throws(()=>validateHomepage({heatAutoplay}),{status:422,message:/热扩散模型/});
+  }
+});
+
 test("allows automatic, hidden or up to three distinct existing featured papers",()=>{
   for(const featured of ["auto",[],["b"],["c","b","a"]]){
     assert.doesNotThrow(()=>validateHomepage({featured}));

@@ -71,6 +71,24 @@ details[open]>summary {border-bottom:1px solid var(--line);padding-bottom:10px;m
 #login p[role=status] {color:#a32f38}
 #status {background:var(--ink);color:white;position:sticky;bottom:12px;padding:12px 18px;border-radius:10px;margin:16px 0 0;z-index:3;font-size:.92rem}
 .home-layout {display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:18px;align-items:start}
+.heat-setting {border-color:#a1c6f6;background:linear-gradient(125deg,#fff,#edf6ff)}
+.heat-toggle,.mini-playback {display:flex;align-items:center;gap:8px}
+.heat-toggle {margin:0 0 6px;min-height:46px;cursor:pointer}
+.heat-toggle strong {font-size:1.06rem;margin-right:auto}
+.heat-toggle span {flex:none;color:var(--muted);font-size:.85rem}
+.heat-toggle input {
+  appearance:none;display:grid;align-items:center;flex:none;width:48px;height:28px;
+  background:#647991;margin:0;padding:3px;border:0;border-radius:16px;cursor:pointer
+}
+.heat-toggle input::before {content:"";width:22px;height:22px;border-radius:50%;background:white}
+.heat-toggle input:checked {background:var(--blue)}
+.heat-toggle input:checked::before {justify-self:end}
+@media(forced-colors:active){
+  .heat-toggle input {appearance:auto}
+  .heat-toggle input::before {content:none}
+}
+.mini-playback {justify-content:space-between;flex-wrap:wrap;background:var(--sky);border-radius:8px;padding:10px 12px}
+.mini-playback span {color:var(--blue)}
 .preview {position:sticky;top:86px;max-height:calc(100vh - 165px);overflow:auto;font-size:.9rem}
 .preview h2 {border-bottom:1px solid var(--line);padding-bottom:14px}
 .preview h3 {padding-top:14px;border-top:1px solid var(--line);color:var(--blue)}

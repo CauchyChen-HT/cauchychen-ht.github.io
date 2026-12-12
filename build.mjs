@@ -166,12 +166,20 @@ page("index.html", "Home", "Academic homepage", `
         <a href="${html(orcid)}">${icon("orcid")}ORCID</a>
       </nav>
     </div>
-    <figure class="field">
+    <figure class="field" data-autoplay="${site.heatAutoplay !== false}">
       <div class="surface">
         <img src="assets/temperature.webp" width="1300" height="940" alt="Heat diffusion model. Height and color show the relative temperature of three hot spots, with equal-temperature contours below." fetchpriority="high">
         <canvas width="1300" height="940" hidden aria-hidden="true"></canvas>
+        <svg class="probe" viewBox="0 0 650 470" aria-hidden="true" hidden>
+          <path class="probe-guide"/><ellipse rx="9" ry="4" class="probe-base"/>
+          <g class="probe-tip"><circle r="12"/><circle r="6"/></g>
+        </svg>
+        <div class="probe-readout" hidden>
+          <strong>Relative T <span></span></strong><small></small>
+        </div>
+        <span class="sr" id="probe-help">Move over the surface to inspect relative temperature. Click or tap to track a point. Use arrow keys to move it, and Escape to clear.</span>
       </div>
-      <div class="heat-key" aria-hidden="true"><span>Cool</span><i></i><span>Warm</span></div>
+      <div class="heat-key" aria-hidden="true"><span>Cool</span><i></i><span>Warm</span><span class="probe-help" hidden></span></div>
       <figcaption><span>Heat diffusion model</span>
         <div class="playback" hidden>
           <button type="button" class="toggle" aria-label="Play heat diffusion" title="Play heat diffusion">${icon("play")}${icon("pause")}</button>
@@ -319,6 +327,7 @@ const ownerGuide = '<section id="guide" class="owner-guide" lang="zh-CN"><h2>管
   '<section id="edit"><h3>修改个人介绍并发布</h3><ol>'+
   '<li>在工作台打开 <strong>首页设置</strong>。修改姓名、身份、单位、学科短句和简介，旁边可看简略预览。手机上向下滑动即可预览。</li>'+
   '<li>「更换头像」可从电脑或手机选图，也可填写公开图片地址。点「恢复魔法猫咪」即可撤下自定义头像。只有保存并发布才会同步到公开网站。</li>'+
+  '<li>「首页设置」顶部的「自动播放热扩散模型」控制打开首页时是否循环播放。关闭后访客仍可手动播放。启用系统「减少动态效果」的访客默认看到静态图。</li>'+
   '<li>「精选论文」默认取按年份排序的前三篇第一作者论文。切换到手动可自选并排序，全部选「不展示」即可隐藏。邮箱和学术链接在「个人资料」修改。</li>'+
   '<li>「研究方向」里展开一个主题，编辑名称、简介和插图，选择是否在首页显示。用「上移」「下移」调整顺序。隐藏首页卡片后，研究页仍会保留该方向。</li>'+
   '<li>可跨栏目编辑。「放弃修改」会在确认后丢弃所有尚未发布的修改，重新读取线上资料。</li>'+

@@ -59,6 +59,16 @@ function homeSettings(container){
   const site=docs.portfolio,p=site.profile;
   const editor=block("div","home-editor"),profile=block("section","panel",node("h2","姓名与简介"));
   const preview=block("aside","panel preview"),settings=block("section","panel");
+  const autoplay=node("input"),state=node("span");
+  autoplay.type="checkbox";autoplay.id="heat-autoplay";autoplay.checked=site.heatAutoplay!==false;
+  autoplay.setAttribute("role","switch");
+  autoplay.setAttribute("aria-describedby","heat-autoplay-help");
+  state.setAttribute("aria-hidden","true");
+  const toggle=block("label","heat-toggle",node("strong","自动播放热扩散模型"),state,autoplay);
+  const help=node("small","开启后，首页模型会自动循环播放。关闭后，访客需点击播放。若访客在系统中启用了「减少动态效果」，模型默认静止。修改后请点击「保存并发布」。");
+  help.id="heat-autoplay-help";
+  autoplay.onchange=()=>{site.heatAutoplay=autoplay.checked;setDirty();refresh();};
+  const playback=block("section","panel heat-setting",toggle,help);
   const avatar=artImage("scholar-cat.jpg","主页头像");
   const topics=block("div","mini-topics");
   for(const t of site.topics.filter(onHome)){
@@ -68,6 +78,7 @@ function homeSettings(container){
     topics.append(row);
   }
   function refresh(){
+    state.textContent=autoplay.checked?"已开启":"已关闭";
     const papers=selectedPapers();
     const identity=block("div","mini-name",node("strong",[p.name,p.chineseName??defaultProfile.chineseName].join(" ")),
       node("span",p.role),node("small",[p.affiliation,p.location].filter(Boolean).join(" · ")));
@@ -78,7 +89,8 @@ function homeSettings(container){
     }
     preview.replaceChildren(node("h2","首页简略预览"),node("small",p.discipline??defaultProfile.discipline),identity);
     if(p.avatar)preview.append(node("small",validAvatar(p.avatar)?"预览不加载外部头像。":"头像地址须以 https:// 开头，且不能包含账号和密码。"));
-    preview.append(node("p",p.intro));
+    preview.append(node("p",p.intro),block("div","mini-playback",node("strong","热扩散模型"),
+      node("span",autoplay.checked?"自动循环播放":"点击播放")));
     if(topics.childElementCount)preview.append(node("h3","研究方向"),topics);
     if(papers.length)preview.append(node("h3","精选论文"),...papers.map(a=>node("p",a.year+" · "+a.title)));
     if(p.background)preview.append(node("h3","个人介绍"),node("p",p.background));
@@ -147,7 +159,7 @@ function homeSettings(container){
   updatePhoto();
   profile.addEventListener("input",refresh);
   picks();refresh();
-  editor.append(profile,settings,block("div","actions",button("编辑研究方向",()=>go("研究方向")),button("联系方式与个人资料",()=>go("个人资料"))));
+  editor.append(playback,profile,settings,block("div","actions",button("编辑研究方向",()=>go("研究方向")),button("联系方式与个人资料",()=>go("个人资料"))));
   container.append(block("div","home-layout",editor,preview));
 }
 function field(container,obj,key){
